@@ -4,12 +4,13 @@ A small web app for your Unraid server that you use from your phone. It has six 
 
 | Tab | What it does |
 |---|---|
-| 🔁 **Swap** | Replace a post, such as your convention schedule: upload a new image, tag people, keep or edit the caption. The new post goes live first, **then** the old one is deleted. |
-| ➕ **Create** | Make a photo, carousel (2–10 items) or Reel post. Post it now, schedule it, or save it as a draft. Insert saved hashtag sets and caption templates, or let Claude write caption options (it looks at your photo too). A scheduled post can also delete an older post once it's live, so a schedule swap can go out at a set time. |
-| 🗓️ **Plan** | A calendar of your scheduled and recent posts, plus your upcoming conventions. Edit a draft's caption or time, post it now, or delete it. |
-| 📊 **Stats** | Followers, reach, views and interactions per post. It also shows what works best for you: which format, which day you post, which time of day. |
-| 💡 **Ideas** | Free tips from your own numbers and calendar, and post ideas and advice from Claude. Tap **Use this idea** to start a post from one. |
-| ⚙️ **Settings** | Your business profile (Claude uses it to sound like you), conventions, hashtag sets, caption templates, connection. |
+| **Swap** | Replace a post, such as your convention schedule: upload a new image, tag people, keep or edit the caption. The new post goes live first, **then** the old one is deleted. |
+| **Create** | Make a photo, carousel (2–10 items) or Reel post. Post it now, schedule it, or save it as a draft. Insert saved hashtag sets and caption templates, or let Claude write caption options (it looks at your photo too). A scheduled post can also delete an older post once it's live, so a schedule swap can go out at a set time. |
+| **Create → Video maker** | Turn photos and clips into a vertical Reel (1080 × 1920) with text on screen. Four styles: **Showcase**, **Announcement**, **Countdown** (to your next convention) and **Process** (step labels, sped-up clips). Fill the text from a convention in one tap, or let Claude write it. Add your own music if you like. The finished video is saved as a Reel draft, ready to schedule. |
+| **Plan** | A calendar of your scheduled and recent posts, plus your upcoming conventions. Edit a draft's caption or time, watch a video draft, post it now, or delete it. |
+| **Stats** | Followers, reach, views and interactions per post. It also shows what works best for you: which format, which day you post, which time of day. |
+| **Ideas** | Free tips from your own numbers and calendar, and post ideas and advice from Claude. Tap **Use this idea** to start a post from one. |
+| **Settings** | Your business profile (Claude uses it to sound like you), conventions, hashtag sets, caption templates, connection. |
 
 **No face, no video of you:** *"Never suggest showing my face or me on video"* is on by default.
 Claude then only suggests faceless content: hands-only process clips, product shots, flat lays,
@@ -23,14 +24,16 @@ It uses Instagram's official API, so there's no risk of your account being flagg
 
 ### Step 1: Put the files on Unraid and start the container
 
+**[UNRAID.md](UNRAID.md) walks through this step by step**, including updating, backups and troubleshooting. In short:
+
 1. Copy this folder to your server, for example to `/mnt/user/appdata/ig-studio/src`.
-2. Open `docker-compose.yml` and fill in:
+2. Copy `.env.example` to `.env` and fill in:
    - `APP_PASSWORD`: the password for logging in to the tool
    - `PUBLIC_BASE_URL`: your public address from step 2 (you can fill this in afterwards)
    - `ANTHROPIC_API_KEY`: your Claude API key (from console.anthropic.com)
    - `TZ`: already set to `Europe/Amsterdam`
 3. Start it, using either option:
-   - **Compose Manager plugin** (Apps → "Compose Manager"): add a stack pointing at the folder, then press *Compose Up*.
+   - **Compose Manager Plus plugin** (Apps): add a stack pointing at the folder, then press *Compose Up*.
    - **Terminal** (`>_` icon in the Unraid web UI):
      ```bash
      cd /mnt/user/appdata/ig-studio/src
@@ -38,7 +41,7 @@ It uses Instagram's official API, so there's no risk of your account being flagg
      ```
 4. Open `http://YOUR-UNRAID-IP:8085` and log in with `admin` and your password.
 
-After changing settings or updating the files, run `docker compose up -d --build` again.
+After changing `.env` or updating the files, run `docker compose up -d --build` again.
 Your data (connection, drafts, stats) is kept in `/mnt/user/appdata/ig-studio/data`.
 
 ### Step 2: Give it a public https address
@@ -92,6 +95,10 @@ The tips and Claude's ideas get much better with this information.
   so your history keeps growing past that.
 - **Scheduling:** the server checks every 30 seconds and publishes posts that are due. It has to be running at that time.
 - **Reels:** must be MP4 or MOV. Instagram can take a few minutes to process them.
+- **Video maker:** renders on your server with ffmpeg, one video at a time (about 10 seconds for a 15-second Reel
+  on a normal PC; slower CPUs take longer). Videos can be 3 to 90 seconds. Emoji aren't drawn in the video text.
+  Reels posted through the API can't use Instagram's music library, so use your own or royalty-free audio,
+  or leave it silent and add a sound in the Instagram app.
 - **Image shapes:** feed images must be between 4:5 and 1.91:1. Images outside that get borders or are cropped (your choice).
 - **Tags:** up to 20 per photo. Tagging works on single photos, not carousels or Reels.
 - **Deleting** a post also removes its likes and comments.
@@ -105,7 +112,11 @@ The tips and Claude's ideas get much better with this information.
 | `app.py` | Web server, routes, background scheduler |
 | `insta.py` | Talking to Instagram, image preparation, publishing |
 | `stats.py` | Collecting stats, summaries, free tips |
-| `ai.py` | Claude captions and ideas |
+| `ai.py` | Claude captions, ideas and video text |
+| `video.py` | The video maker (ffmpeg + text overlays) |
+| `.env.example` | Template for your private `.env` settings |
+| `UNRAID.md` | Step-by-step install guide for Unraid |
+| `test/mock_graph.py` | Fake Instagram and Claude APIs for testing without a real account |
 | `store.py` | Settings and database |
 | `static/index.html` | The phone-friendly app |
 | `data/config.json`, `data/app.db` | Your connection, settings, drafts and stats. Keep these private. |

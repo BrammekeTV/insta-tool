@@ -80,7 +80,11 @@ async def claude(request: Request):
     body = await request.json()
     LOG.append(("CLAUDE", body["model"], {"has_image": any(b.get("type") == "image" for b in body["messages"][0]["content"]),
                                          "faceless_rule": "does NOT show their face" in body["messages"][0]["content"][-1]["text"]}))
-    if "caption options" in body["messages"][0]["content"][-1]["text"]:
+    if "on-screen text" in body["messages"][0]["content"][-1]["text"]:
+        text = ('{"big":"13","title":"Days to go","subtitle":"Heroes Dutch Comic Con · Booth B12",'
+                '"end_text":"See you in Utrecht!","items":["New holo stickers","Fresh enamel pins","Prints restocked"],'
+                '"caption":"13 days until Heroes Dutch Comic Con!\\nCome find me at Artist Alley B12."}')
+    elif "caption options" in body["messages"][0]["content"][-1]["text"]:
         text = '```json\n{"captions":[{"label":"Hook","text":"New stickers just dropped ✨"},{"label":"Cozy","text":"Packed these with love"}],"hashtags":["#stickers","#artistalley"],"alt_text":"A sheet of stickers"}\n```'
     else:
         text = '{"advice":["Post Reels twice a week"],"ideas":[{"title":"Hands-only packing timelapse","format":"Reel","when":"Thu 19:00","why":"Process content travels","how":"Film your hands packing orders","caption":"Packing orders today 📦"}]}'

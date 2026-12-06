@@ -3,215 +3,362 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16131c">
+<meta name="theme-color" content="#FFFFFF">
 <title>IG Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
   :root {
-    --bg: #16131c; --card: #211d29; --line: #342e40; --text: #f2eef7; --muted: #a49cb2;
-    --accent: #ff7a59; --accent2: #ffb347; --ok: #5fd39a; --bad: #ff6b81; --r: 14px;
+    --bg-page: #FFFFFF; --bg-subtle: #F8F8F8; --bg-muted: #F5F5F4; --bg-dark: #111111;
+    --bg-pattern: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l20 20M20 0L0 20' stroke='%23E0E0E0' stroke-width='0.5'/%3E%3C/svg%3E");
+    --text-primary: #111111; --text-secondary: #666666; --text-muted: #999999;
+    --border: #E8E8E8; --border-dashed: rgba(17,17,17,0.18);
+    --accent: #5EA832; --accent-hover: #4D8E28; --accent-light: #EEF7E6; --accent-fg: #FFFFFF;
+    --chart-bar: #E8D87A; --chart-area: rgba(232,216,122,0.25); --chart-ink: #B8A53C;
+    --tint-orange: #FCEBDD; --tint-orange-ink: #B4602A; --tint-yellow: #FBF3D2; --tint-yellow-ink: #8C7414;
+    --tint-green: #EEF7E6; --tint-green-ink: #4D8E28; --danger: #C2413B; --danger-light: #FBEDEC;
+    --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-pill: 999px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+    --shadow-float: 0 20px 60px rgba(0,0,0,0.12);
+    --max-w: 680px;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         padding: env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom)); }
-  header { padding: 18px 18px 2px; max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-  header h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
-  header p { margin: 0; color: var(--muted); font-size: 13px; text-align: right; }
-  main { max-width: 680px; margin: 0 auto; padding: 0 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin: 12px 0; }
-  .card h2 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
-  .card h3 { margin: 14px 0 6px; font-size: 15px; }
-  .step { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center;
-          background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1b1020; font-size: 13px; font-weight: 700; flex: none; }
-  .hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
-  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
-  input[type=text], input[type=password], input[type=date], input[type=datetime-local], textarea, select {
-    width: 100%; background: #17141e; color: var(--text); border: 1px solid var(--line);
-    border-radius: 10px; padding: 11px 12px; font: inherit; color-scheme: dark; }
+  body { margin: 0; background: var(--bg-page); color: var(--text-primary);
+         font: 400 16px/1.65 var(--font-body);
+         padding: 0 0 calc(88px + env(safe-area-inset-bottom)); }
+  svg.lucide { width: 20px; height: 20px; stroke-width: 1.75; flex: none; }
+  .i16 svg.lucide, svg.lucide.i16 { width: 16px; height: 16px; }
+
+  /* ---------- header ---------- */
+  header.top { position: sticky; top: 0; z-index: 6; background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+               padding: calc(env(safe-area-inset-top) + 14px) 0 14px; transition: box-shadow .2s, border-color .2s; border-bottom: 1px solid transparent; }
+  header.top.scrolled { box-shadow: 0 1px 20px rgba(0,0,0,0.07); border-bottom-color: var(--border); }
+  header.top .in { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--s2); display: flex; justify-content: space-between; align-items: center; gap: var(--s1); }
+  .logo { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--bg-dark); color: #fff; display: grid; place-items: center; }
+  .logo-mark svg.lucide { width: 16px; height: 16px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-light); color: var(--accent-hover);
+           border-radius: var(--radius-pill); padding: 6px 14px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .badge.muted { background: var(--bg-subtle); color: var(--text-secondary); }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse-dot 2s ease-in-out infinite; flex: none; }
+  .badge.muted .badge-dot { background: var(--text-muted); animation: none; }
+  @keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.4); } }
+
+  main { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--s2); position: relative; }
+
+  /* ---------- page heads ---------- */
+  .pagehead { position: relative; padding: var(--s3) 0 var(--s1); }
+  .pagehead h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 8vw, 48px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 var(--s1); }
+  .pagehead p { margin: 0; color: var(--text-secondary); max-width: 520px; }
+  .pagehead .badge { margin-bottom: var(--s2); }
+  .pagehead::after { content: ""; display: block; margin-top: var(--s3); border-top: 1.5px dashed var(--border-dashed); }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--s3); margin: var(--s2) 0; box-shadow: var(--shadow-sm); }
+  .card.feature { box-shadow: var(--shadow-md); }
+  .card.patterned { background-color: var(--bg-subtle); background-image: var(--bg-pattern); }
+  .card h2 { font: 600 19px/1.3 var(--font-body); margin: 0 0 var(--s1); display: flex; gap: 12px; align-items: center; letter-spacing: -0.01em; }
+  .card h3 { font: 600 15px/1.3 var(--font-body); margin: var(--s3) 0 var(--s1); }
+  .ibox { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .ibox svg.lucide { width: 16px; height: 16px; stroke-width: 2; }
+  .ibox.orange { background: var(--tint-orange); color: var(--tint-orange-ink); }
+  .ibox.yellow { background: var(--tint-yellow); color: var(--tint-yellow-ink); }
+  .ibox.green { background: var(--tint-green); color: var(--tint-green-ink); }
+  .ibox.big { width: 40px; height: 40px; border-radius: 10px; }
+  .ibox.big svg.lucide { width: 20px; height: 20px; }
+  .step { width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; background: var(--bg-subtle);
+          border: 1px solid var(--border); color: var(--text-primary); font-size: 13px; font-weight: 600; flex: none; }
+  .hint { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin: 0 0 var(--s2); }
+  .muted { color: var(--text-muted); }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin: var(--s2) 0 6px; }
+  input[type=text], input[type=password], input[type=date], input[type=datetime-local], input[type=number], textarea, select {
+    width: 100%; background: var(--bg-page); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 11px 14px; font: inherit; font-size: 16px; line-height: 1.4; transition: border-color .2s, box-shadow .2s; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
   textarea { min-height: 140px; resize: vertical; }
-  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: #2f2939; color: var(--text); }
-  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1b1020; font-weight: 700; }
-  button.small { padding: 6px 10px; font-size: 14px; }
-  button.danger { background: rgba(255,107,129,.15); color: #ffb3bf; }
-  button.big { width: 100%; padding: 15px; font-size: 17px; margin-top: 4px; }
-  button:disabled { opacity: .5; cursor: default; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+           background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+
+  /* ---------- buttons ---------- */
+  button { font: 500 15px/1.2 var(--font-body); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 18px; cursor: pointer;
+           background: var(--bg-page); color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+           transition: transform .15s, box-shadow .15s, background-color .15s, border-color .15s; }
+  button:hover:not(:disabled) { border-color: #d6d6d6; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(94,168,50,.28); }
+  button.dark { background: var(--bg-dark); border-color: var(--bg-dark); color: #fff; }
+  button.dark:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  button:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+  button.plain { border-color: transparent; background: none; color: var(--text-secondary); padding: 8px 10px; }
+  button.plain:hover:not(:disabled) { color: var(--text-primary); border-color: transparent; }
+  button.small { padding: 7px 12px; font-size: 14px; }
+  button.icon { padding: 8px; width: 38px; height: 38px; }
+  button.danger { color: var(--danger); }
+  button.danger:hover:not(:disabled) { background: var(--danger-light); border-color: var(--danger-light); }
+  button.big { width: 100%; padding: 15px; font-size: 16px; margin-top: var(--s1); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: var(--s1); align-items: center; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
   .grow { flex: 1; min-width: 0; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .post { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: #17141e; padding: 0; }
+
+  /* ---------- post grids & media ---------- */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); }
+  .post { position: relative; aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background: var(--bg-muted); padding: 0; }
   .post img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .post.sel { border-color: var(--accent); }
-  .badge { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.72); font-size: 11px; padding: 2px 6px; border-radius: 6px; }
-  .post.sel::after { content: "✓"; position: absolute; right: 5px; top: 3px; color: var(--accent); font-weight: 800; text-shadow: 0 0 4px #000; }
-  .sel-outline { outline: 2px solid var(--accent); }
-  .drop { border: 2px dashed var(--line); border-radius: var(--r); padding: 24px 14px; text-align: center; color: var(--muted); display: block; cursor: pointer; }
-  .stage { position: relative; display: none; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; }
+  .post.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .post .tagp { position: absolute; left: 6px; top: 6px; background: rgba(255,255,255,.94); color: var(--text-primary); font-size: 11px; font-weight: 500;
+                padding: 2px 8px; border-radius: var(--radius-pill); box-shadow: var(--shadow-sm); }
+  .post .tick { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: none; place-items: center; }
+  .post .tick svg.lucide { width: 14px; height: 14px; stroke-width: 3; }
+  .post.sel .tick { display: grid; }
+  .sel-outline { border-color: var(--accent); background: var(--accent-light); color: var(--accent-hover); }
+  .drop { border: 1.5px dashed var(--border-dashed); border-radius: var(--radius-lg); padding: var(--s4) var(--s2); text-align: center; color: var(--text-secondary);
+          display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; background: var(--bg-subtle); font-size: 15px; margin: 0; transition: border-color .2s; }
+  .drop:hover { border-color: var(--accent); }
+  .drop .ibox { width: 44px; height: 44px; border-radius: 12px; }
+  .drop .ibox svg.lucide { width: 22px; height: 22px; }
+  .drop small { color: var(--text-muted); font-size: 13px; }
+  .stage { position: relative; display: none; border-radius: var(--radius-md); overflow: hidden; touch-action: manipulation; user-select: none; border: 1px solid var(--border); }
   .stage img { width: 100%; display: block; }
-  .dot { position: absolute; transform: translate(-50%, -100%); background: rgba(0,0,0,.82); color: #fff; font-size: 13px;
-         padding: 4px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
-  .dot::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: rgba(0,0,0,.82); border-bottom: 0; }
-  .tagbox { display: none; margin-top: 10px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .chip { background: #2f2939; border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
-  .chip button { padding: 2px 8px; border-radius: 999px; background: #3d3549; }
-  .check { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; color: var(--text); }
+  .dot { position: absolute; transform: translate(-50%, -100%); background: var(--bg-dark); color: #fff; font-size: 13px; font-weight: 500;
+         padding: 4px 10px; border-radius: var(--radius-sm); white-space: nowrap; pointer-events: none; }
+  .dot::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--bg-dark); border-bottom: 0; }
+  .tagbox { display: none; margin-top: var(--s2); }
+  .chips { display: flex; gap: var(--s1); flex-wrap: wrap; margin-top: var(--s1); }
+  .chip { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 4px 4px 4px 12px; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  .chip button { padding: 3px; border-radius: 50%; border: 0; background: transparent; color: var(--text-muted); }
+  .chip button svg.lucide { width: 14px; height: 14px; }
+  .check { display: flex; gap: 12px; align-items: flex-start; margin: var(--s2) 0; color: var(--text-primary); font-size: 15px; font-weight: 400; }
   .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
-  .count { font-size: 12px; color: var(--muted); }
-  .msg { border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 15px; display: none; }
-  .msg.ok { background: rgba(95,211,154,.12); border: 1px solid var(--ok); display: block; }
-  .msg.bad { background: rgba(255,107,129,.12); border: 1px solid var(--bad); display: block; }
-  .msg.info { background: #2a2433; border: 1px solid var(--line); display: block; }
-  a { color: var(--accent2); }
+  .count { font-size: 12px; color: var(--text-muted); }
+  .msg { border-radius: var(--radius-md); padding: 12px 14px; margin-top: var(--s2); font-size: 15px; display: none; line-height: 1.55; }
+  .msg.ok { background: var(--accent-light); color: #2f5d17; display: block; }
+  .msg.bad { background: var(--danger-light); color: #8a2a25; display: block; }
+  .msg.info { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-secondary); display: block; }
+  .msg .line { display: flex; gap: 8px; align-items: flex-start; }
+  .msg .line + .line { margin-top: 6px; }
+  .msg svg.lucide { width: 18px; height: 18px; margin-top: 2px; }
+  a { color: var(--accent-hover); text-underline-offset: 3px; }
   .hidden { display: none !important; }
-  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
-  .seg { display: flex; background: #17141e; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
-  .seg button { flex: 1; background: transparent; padding: 8px; }
-  .seg button.on { background: #3a3246; font-weight: 600; }
-  .strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-  .strip .th { width: 84px; height: 84px; flex: none; border-radius: 8px; overflow: hidden; background: #17141e; display: grid; place-items: center; font-size: 26px; position: relative; }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 14px; font-weight: 500; list-style: none; display: flex; align-items: center; gap: 6px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary svg.lucide { width: 16px; height: 16px; transition: transform .2s; }
+  details[open] summary svg.lucide { transform: rotate(180deg); }
+  .seg { display: flex; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px; gap: 4px; }
+  .seg button { flex: 1; background: transparent; border: 0; padding: 9px 6px; color: var(--text-secondary); font-size: 14px; }
+  .seg button.on { background: var(--bg-page); color: var(--text-primary); box-shadow: var(--shadow-sm); font-weight: 600; }
+  .strip { display: flex; gap: var(--s1); overflow-x: auto; padding-bottom: 4px; margin-top: var(--s2); }
+  .strip .th { width: 84px; height: 84px; flex: none; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-muted); display: grid; place-items: center; position: relative; color: var(--text-muted); border: 1px solid var(--border); }
   .strip .th img { width: 100%; height: 100%; object-fit: cover; }
-  .strip .th span { position: absolute; left: 4px; top: 2px; font-size: 11px; background: rgba(0,0,0,.7); border-radius: 5px; padding: 0 5px; }
-  video.prev { width: 100%; border-radius: 10px; max-height: 60vh; background: #000; }
-  .opt { background: #17141e; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 8px; }
-  .opt .lbl { font-size: 12px; color: var(--accent2); text-transform: uppercase; letter-spacing: .05em; }
-  .opt p { margin: 4px 0 8px; white-space: pre-wrap; }
-  /* nav */
-  nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(22,19,28,.96); backdrop-filter: blur(8px);
-        border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
-  nav .in { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
-  nav button { background: none; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; color: var(--muted); }
-  nav button b { font-size: 20px; font-weight: 400; line-height: 1.2; filter: grayscale(1) opacity(.7); }
-  nav button.on { color: var(--text); }
-  nav button.on b { filter: none; }
-  /* stats */
-  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .tile { background: #17141e; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
-  .tile .k { font-size: 13px; color: var(--muted); }
+  .strip .th span { position: absolute; left: 5px; top: 5px; font-size: 11px; font-weight: 600; background: #fff; border-radius: var(--radius-sm); padding: 0 6px; color: var(--text-primary); }
+  video.prev { width: 100%; border-radius: var(--radius-md); max-height: 60vh; background: #000; margin-top: var(--s2); display: block; }
+  .opt { background: var(--bg-muted); border-radius: var(--radius-md); padding: var(--s2); margin-top: var(--s1); }
+  .opt .lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  .opt p { margin: 4px 0 12px; white-space: pre-wrap; color: var(--text-primary); }
+  .toolbar { display: flex; gap: var(--s1); margin-bottom: var(--s1); flex-wrap: wrap; }
+  .toolbar select { width: auto; flex: 1; min-width: 130px; padding: 8px 34px 8px 12px; font-size: 14px; }
+
+  /* ---------- nav ---------- */
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+             border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav.tabs .in { max-width: var(--max-w); margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
+  nav.tabs button { background: none; border: 0; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--text-muted); border-radius: var(--radius-md); }
+  nav.tabs button svg.lucide { width: 22px; height: 22px; }
+  nav.tabs button.on { color: var(--text-primary); }
+  nav.tabs button.on svg.lucide { stroke-width: 2.2; }
+  nav.tabs button .pip { width: 4px; height: 4px; border-radius: 50%; background: transparent; margin-top: 1px; }
+  nav.tabs button.on .pip { background: var(--accent); }
+
+  /* ---------- stats ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .tile { padding: var(--s2) var(--s2) 18px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .tile:nth-child(2n) { border-right: 0; }
+  .tile:nth-last-child(-n+2) { border-bottom: 0; }
+  .tile .v { font-family: var(--font-display); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .tile .k { font-size: 13px; color: var(--text-muted); font-weight: 500; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 500; }
+  th, td { text-align: left; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-muted); font-weight: 500; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .chart { position: relative; }
-  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .tip { position: absolute; pointer-events: none; background: #0f0d14; border: 1px solid var(--line); border-radius: 8px;
-         padding: 6px 9px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; }
-  .plist { display: flex; flex-direction: column; gap: 8px; }
-  .pitem { display: flex; gap: 10px; align-items: center; }
-  .pitem img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #17141e; flex: none; }
-  .pitem .meta { font-size: 13px; color: var(--muted); }
-  .pitem .cap { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* plan */
-  .day { margin-top: 14px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-  .ev { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .ev img, .ev .ph { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #17141e; flex: none; display: grid; place-items: center; }
-  .pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #3a3246; white-space: nowrap; }
-  .pill.scheduled { background: rgba(255,179,71,.18); color: var(--accent2); }
-  .pill.posted, .pill.published { background: rgba(95,211,154,.15); color: var(--ok); }
-  .pill.failed { background: rgba(255,107,129,.15); color: #ffb3bf; }
-  .con { background: linear-gradient(135deg, rgba(255,122,89,.18), rgba(255,179,71,.12)); border: 1px solid rgba(255,179,71,.35);
-         border-radius: 10px; padding: 9px 12px; margin-top: 8px; font-size: 14px; }
-  .tips li { margin: 0 0 10px; list-style: none; display: flex; gap: 10px; }
+  .chart { position: relative; margin-top: var(--s1); }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--font-body); }
+  .tip { position: absolute; pointer-events: none; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm);
+         padding: 6px 10px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; box-shadow: var(--shadow-md); }
+  .plist { display: flex; flex-direction: column; }
+  .pitem { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); color: inherit; text-decoration: none; }
+  .pitem:last-child { border-bottom: 0; }
+  .pitem img { width: 54px; height: 54px; border-radius: var(--radius-md); object-fit: cover; background: var(--bg-muted); flex: none; }
+  .pitem .meta { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .pitem .cap { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--text-muted); width: 18px; text-align: center; flex: none; }
+
+  /* ---------- plan ---------- */
+  .day { margin-top: var(--s3); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  .ev { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .ev img, .ph { width: 46px; height: 46px; border-radius: var(--radius-md); object-fit: cover; background: var(--bg-muted); flex: none; display: grid; place-items: center; color: var(--text-muted); }
+  .pill { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--bg-subtle); color: var(--text-secondary); white-space: nowrap; border: 1px solid var(--border); }
+  .pill.scheduled { background: var(--tint-yellow); color: var(--tint-yellow-ink); border-color: transparent; }
+  .pill.posted, .pill.published { background: var(--accent-light); color: var(--accent-hover); border-color: transparent; }
+  .pill.failed { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+  .pill.draft { background: var(--bg-muted); border-color: transparent; }
+  .con { display: flex; gap: 12px; align-items: center; background: var(--bg-muted); border-radius: var(--radius-md); padding: 12px 14px; margin-top: var(--s1); font-size: 14px; line-height: 1.5; }
+  .con b { font-weight: 600; }
+  .tips li { margin: 0; padding: 12px 0; list-style: none; display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 15px; line-height: 1.55; }
+  .tips li:last-child { border-bottom: 0; }
   .tips { padding: 0; margin: 0; }
-  .idea { background: #17141e; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; }
-  .idea h4 { margin: 0 0 4px; font-size: 16px; }
-  .idea .why { font-size: 14px; color: var(--muted); margin: 4px 0; }
-  .item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .item .grow div:first-child { font-weight: 600; }
-  .item .grow div + div { font-size: 13px; color: var(--muted); white-space: pre-wrap; }
-  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: s 1s linear infinite; vertical-align: -2px; }
-  @keyframes s { to { transform: rotate(360deg); } }
+  .idea { background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--s3); margin-top: var(--s2); box-shadow: var(--shadow-sm); transition: border-color .2s; }
+  .idea:hover { border-color: var(--accent); }
+  .idea h4 { margin: 0; font: 600 17px/1.35 var(--font-body); }
+  .idea .why { font-size: 14px; color: var(--text-muted); margin: 6px 0; }
+  .item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .item:last-child { border-bottom: 0; }
+  .item .grow > div:first-child { font-weight: 500; }
+  .item .grow > div + div { font-size: 13px; color: var(--text-muted); white-space: pre-wrap; }
+  .item > img { width: 54px; height: 54px; border-radius: var(--radius-md); object-fit: cover; flex: none; }
+  .loading { display: inline-flex; gap: 4px; align-items: center; }
+  .loading i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse-dot 1.2s ease-in-out infinite; }
+  .loading i:nth-child(2) { animation-delay: .15s; } .loading i:nth-child(3) { animation-delay: .3s; }
+
+  /* ---------- video maker ---------- */
+  .styles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); }
+  .style { text-align: left; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; padding: var(--s2); border-radius: var(--radius-lg); background: var(--bg-page); }
+  .style b { font-weight: 600; font-size: 15px; }
+  .style span { font-size: 13px; color: var(--text-muted); line-height: 1.45; font-weight: 400; }
+  .style.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  .vitem { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .vitem:last-child { border-bottom: 0; }
+  .vthumb { width: 54px; height: 72px; border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-muted); flex: none; position: relative; }
+  .vthumb img, .vthumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vthumb .n { position: absolute; left: 4px; top: 4px; background: #fff; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 0 5px; }
+  .vitem input { padding: 9px 12px; font-size: 15px; }
+  .vitem .mv { display: flex; flex-direction: column; gap: 4px; }
+  .vitem .mv button { padding: 2px; width: 28px; height: 26px; border: 0; color: var(--text-muted); }
+  .vitem .mv button svg.lucide { width: 16px; height: 16px; }
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  .range-row output { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; width: 48px; text-align: right; }
+  .swatches { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .sw { width: 32px; height: 32px; border-radius: 50%; padding: 0; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+  .sw.on { box-shadow: 0 0 0 2px var(--text-primary); }
+  input[type=color] { width: 32px; height: 32px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; }
+  .bar { height: 8px; background: var(--bg-muted); border-radius: var(--radius-pill); overflow: hidden; margin-top: var(--s2); }
+  .bar > div { height: 100%; width: 0; background: var(--accent); border-radius: var(--radius-pill); transition: width .4s ease; }
+  .vresult { display: grid; grid-template-columns: 140px 1fr; gap: var(--s2); align-items: start; margin-top: var(--s2); }
+  .vresult video { width: 140px; aspect-ratio: 9/16; border-radius: var(--radius-md); background: #000; box-shadow: var(--shadow-float); }
+
+  /* ---------- motion ---------- */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .badge-dot, .loading i { animation: none; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>IG Studio</h1>
-  <p id="who">Loading…</p>
-</header>
+<header class="top" id="top"><div class="in">
+  <div class="logo"><span class="logo-mark"><i data-lucide="aperture"></i></span>IG Studio</div>
+  <span class="badge muted" id="who"><span class="badge-dot"></span>Loading</span>
+</div></header>
 <main>
 
 <!-- ======================= SETUP ======================= -->
-<section class="card hidden" id="setup">
-  <h2>Connect Instagram</h2>
-  <p class="hint">One-time setup. The README explains how to get these three values from Meta.</p>
-  <label>App ID</label><input type="text" id="appId" inputmode="numeric" autocomplete="off">
-  <label>App secret</label><input type="password" id="appSecret" autocomplete="off">
-  <label>Access token (from Graph API Explorer)</label><textarea id="userToken" style="min-height:90px"></textarea>
-  <div id="pagePick" class="hidden"><label>Which account?</label><select id="pageId"></select></div>
-  <div class="row" style="margin-top:12px"><button class="primary" id="connectBtn">Connect</button></div>
-  <div class="msg" id="setupMsg"></div>
-</section>
+<div class="hidden" id="setup">
+  <div class="pagehead"><h1>Connect Instagram</h1><p>One-time setup. The README explains how to get these three values from Meta.</p></div>
+  <section class="card feature">
+    <label style="margin-top:0">App ID</label><input type="text" id="appId" inputmode="numeric" autocomplete="off">
+    <label>App secret</label><input type="password" id="appSecret" autocomplete="off">
+    <label>Access token (from Graph API Explorer)</label><textarea id="userToken" style="min-height:90px"></textarea>
+    <div id="pagePick" class="hidden"><label>Which account?</label><select id="pageId"></select></div>
+    <button class="primary big" id="connectBtn" style="margin-top:var(--s3)">Connect <i data-lucide="arrow-right"></i></button>
+    <div class="msg" id="setupMsg"></div>
+  </section>
+</div>
 
 <!-- ======================= SWAP ======================= -->
 <div class="tab hidden" id="tab-swap">
+  <div class="pagehead"><span class="badge hidden" id="swapCon"></span><h1>Swap a post</h1>
+    <p>Replace a post, like your convention schedule. The new one goes live first, then the old one is removed.</p></div>
   <section class="card">
-    <h2><span class="step">1</span>Old post to replace</h2>
-    <p class="hint">Tap the post to replace, for example your current convention schedule. It's deleted only after the new one is live.</p>
+    <h2><span class="step">1</span>Post to replace</h2>
+    <p class="hint">Tap the post to replace. It's deleted only after the new one is live.</p>
     <div class="grid" id="swapPosts"></div>
-    <div class="row" style="margin-top:10px">
-      <button id="swapNone">Don't replace anything, just post</button>
-      <button id="swapReload" aria-label="Reload posts">↻</button>
+    <div class="row" style="margin-top:var(--s2)">
+      <button id="swapNone" class="grow">Don't replace anything, just post</button>
+      <button id="swapReload" class="icon" aria-label="Reload posts"><i data-lucide="refresh-cw"></i></button>
     </div>
   </section>
   <section class="card">
     <h2><span class="step">2</span>New image</h2>
-    <label class="drop" id="swapDrop">📷 Tap to choose the new image
+    <label class="drop" id="swapDrop"><span class="ibox green"><i data-lucide="image-plus"></i></span>Tap to choose the new image<small>JPG, PNG or HEIC</small>
       <input type="file" id="swapFile" accept="image/*" hidden></label>
     <div class="stage" id="swapStage"><img id="swapPreview" alt="New image preview"></div>
     <div class="tagbox" id="swapTagbox"><div class="row">
       <input type="text" id="swapTagName" placeholder="@username" autocapitalize="off" autocorrect="off" class="grow">
-      <button class="primary" id="swapTagAdd">Tag</button><button id="swapTagCancel">✕</button></div></div>
-    <p class="hint hidden" id="swapTagHint" style="margin-top:10px">Tap the image where you want to tag someone.</p>
+      <button class="primary" id="swapTagAdd">Tag</button><button id="swapTagCancel" class="icon" aria-label="Cancel"><i data-lucide="x"></i></button></div></div>
+    <p class="hint hidden" id="swapTagHint" style="margin:var(--s2) 0 0">Tap the image where you want to tag someone.</p>
     <div class="chips" id="swapChips"></div>
-    <div class="row hidden" id="swapChange" style="margin-top:10px"><button id="swapChangeBtn">Choose a different image</button></div>
+    <div class="row hidden" id="swapChange" style="margin-top:var(--s2)"><button id="swapChangeBtn" class="small">Choose a different image</button></div>
   </section>
   <section class="card">
     <h2><span class="step">3</span>Caption</h2>
-    <textarea id="swapCaption" maxlength="2200" placeholder="Write a caption…"></textarea>
-    <div class="row" style="justify-content:space-between; margin-top:6px">
+    <textarea id="swapCaption" maxlength="2200" placeholder="Write a caption"></textarea>
+    <div class="row between" style="margin-top:var(--s1)">
       <button id="swapUseOld" class="small" disabled>Use old caption</button>
       <span class="count" id="swapCount">0 / 2200</span>
     </div>
     <label class="check"><input type="checkbox" id="swapDelete" checked>
-      <span>Delete the old post once the new one is live<br><span class="hint">Its likes and comments go with it.</span></span></label>
+      <span>Delete the old post once the new one is live<br><span class="muted" style="font-size:13px">Its likes and comments go with it.</span></span></label>
     <label>If the image is too tall or wide for Instagram</label>
     <select id="swapFit">
       <option value="pad-white">Add white borders (keeps everything visible)</option>
       <option value="pad-black">Add black borders</option>
       <option value="crop">Crop the middle</option>
     </select>
-    <button class="primary big" id="swapGo" disabled style="margin-top:14px">Replace post</button>
+    <button class="primary big" id="swapGo" disabled style="margin-top:var(--s3)">Replace post</button>
     <div class="msg" id="swapResult"></div>
   </section>
 </div>
 
 <!-- ======================= CREATE ======================= -->
 <div class="tab hidden" id="tab-create">
+  <div class="pagehead"><h1>Create</h1><p>Make a post or a Reel, then save it, schedule it or post it right away.</p></div>
+  <div class="seg" id="modeSeg" style="margin-top:var(--s2)">
+    <button data-m="post" class="on"><i data-lucide="image" class="i16"></i>New post</button>
+    <button data-m="video"><i data-lucide="clapperboard" class="i16"></i>Video maker</button>
+  </div>
+
+  <div id="postMode">
   <section class="card">
-    <h2>New post</h2>
-    <div class="seg" id="kindSeg">
+    <h2><span class="ibox orange"><i data-lucide="image"></i></span>New post</h2>
+    <div class="seg" id="kindSeg" style="margin-top:var(--s2)">
       <button data-k="image" class="on">Photo</button><button data-k="carousel">Carousel</button><button data-k="reel">Reel</button>
     </div>
-    <label class="drop" id="cDrop" style="margin-top:12px"><span id="cDropText">📷 Tap to choose a photo</span>
+    <label class="drop" id="cDrop" style="margin-top:var(--s2)"><span class="ibox green"><i data-lucide="image-plus"></i></span><span id="cDropText">Tap to choose a photo</span><small id="cDropSub">JPG, PNG or HEIC</small>
       <input type="file" id="cFile" hidden></label>
     <div class="stage" id="cStage"><img id="cPreview" alt="Photo preview"></div>
     <div class="tagbox" id="cTagbox"><div class="row">
       <input type="text" id="cTagName" placeholder="@username" autocapitalize="off" autocorrect="off" class="grow">
-      <button class="primary" id="cTagAdd">Tag</button><button id="cTagCancel">✕</button></div></div>
-    <p class="hint hidden" id="cTagHint" style="margin-top:10px">Tap the photo to tag people.</p>
+      <button class="primary" id="cTagAdd">Tag</button><button id="cTagCancel" class="icon" aria-label="Cancel"><i data-lucide="x"></i></button></div></div>
+    <p class="hint hidden" id="cTagHint" style="margin:var(--s2) 0 0">Tap the photo to tag people.</p>
     <div class="chips" id="cChips"></div>
     <div class="strip hidden" id="cStrip"></div>
     <video class="prev hidden" id="cVideo" controls playsinline muted></video>
-    <div class="row hidden" id="cChange" style="margin-top:10px"><button id="cChangeBtn">Choose different files</button></div>
+    <div class="row hidden" id="cChange" style="margin-top:var(--s2)"><button id="cChangeBtn" class="small">Choose different files</button></div>
   </section>
 
   <section class="card">
-    <h2>Caption</h2>
-    <div class="row" style="margin-bottom:8px">
-      <button class="small primary" id="aiOpen">✨ Write with AI</button>
-      <select id="insHash" class="grow" style="width:auto; padding:7px 10px; font-size:14px"><option value="">+ Hashtag set</option></select>
-      <select id="insTpl" class="grow" style="width:auto; padding:7px 10px; font-size:14px"><option value="">+ Template</option></select>
+    <h2><span class="ibox yellow"><i data-lucide="pen-line"></i></span>Caption</h2>
+    <div class="toolbar" style="margin-top:var(--s2)">
+      <button class="small dark" id="aiOpen"><i data-lucide="sparkles" class="i16"></i>Write with AI</button>
+      <select id="insHash"><option value="">Hashtag set</option></select>
+      <select id="insTpl"><option value="">Template</option></select>
     </div>
     <div id="aiPanel" class="opt hidden">
       <label style="margin-top:0">What's this post about?</label>
@@ -221,143 +368,209 @@
         <option value="">My usual voice</option><option>Playful</option><option>Hype / announcement</option>
         <option>Cozy and personal</option><option>Informative</option><option>Short and punchy</option>
       </select>
-      <p class="hint" style="margin-top:8px">If you've picked a photo, Claude looks at it too.</p>
+      <p class="hint" style="margin:var(--s1) 0 var(--s2)">If you've picked a photo, Claude looks at it too.</p>
       <button class="primary" id="aiGo">Suggest captions</button>
       <div id="aiOut"></div>
     </div>
-    <textarea id="cCaption" maxlength="2200" placeholder="Write a caption…" style="margin-top:8px"></textarea>
+    <textarea id="cCaption" maxlength="2200" placeholder="Write a caption" style="margin-top:var(--s1)"></textarea>
     <div class="count" id="cCount" style="text-align:right">0 / 2200</div>
   </section>
 
   <section class="card">
-    <h2>When</h2>
-    <label style="margin-top:0">Schedule for</label>
+    <h2><span class="ibox green"><i data-lucide="calendar"></i></span>When</h2>
+    <label>Schedule for</label>
     <input type="datetime-local" id="cWhen">
-    <details style="margin-top:12px"><summary>More options</summary>
+    <details style="margin-top:var(--s2)"><summary>More options <i data-lucide="chevron-down"></i></summary>
       <label>After posting, delete this older post (optional)</label>
       <select id="cReplace"><option value="">Don't delete anything</option></select>
       <label>If a photo is too tall or wide</label>
       <select id="cFit"><option value="pad-white">Add white borders</option><option value="pad-black">Add black borders</option><option value="crop">Crop the middle</option></select>
     </details>
-    <div class="row" style="margin-top:14px">
+    <div class="row" style="margin-top:var(--s3)">
       <button id="cDraft">Save draft</button>
       <button id="cSchedule" class="grow">Schedule</button>
       <button id="cNow" class="primary grow">Post now</button>
     </div>
     <div class="msg" id="cResult"></div>
   </section>
+  </div>
+
+  <!-- video maker -->
+  <div id="videoMode" class="hidden">
+    <div class="msg bad hidden" id="vNoFfmpeg">The video maker needs ffmpeg in the container. Rebuild it with the latest Dockerfile (see the README).</div>
+    <section class="card">
+      <h2><span class="step">1</span>Style</h2>
+      <div class="styles" id="vStyles" style="margin-top:var(--s2)"></div>
+    </section>
+    <section class="card">
+      <h2><span class="step">2</span>Photos and clips</h2>
+      <p class="hint" id="vItemsHint">Add up to 20. Each one gets its own line of text.</p>
+      <label class="drop" id="vDrop"><span class="ibox green"><i data-lucide="images"></i></span>Tap to add photos or clips<small>Photos, MP4 or MOV. Vertical works best.</small>
+        <input type="file" id="vFile" accept="image/*,video/mp4,video/quicktime" multiple hidden></label>
+      <div id="vItems"></div>
+      <div class="row hidden" id="vMore" style="margin-top:var(--s2)"><button class="small" id="vAddMore"><i data-lucide="plus" class="i16"></i>Add more</button></div>
+    </section>
+    <section class="card">
+      <h2><span class="step">3</span>Text on screen</h2>
+      <div class="toolbar" style="margin-top:var(--s2)">
+        <button class="small dark" id="vAiOpen"><i data-lucide="sparkles" class="i16"></i>Write with AI</button>
+        <select id="vCon"><option value="">From a convention</option></select>
+      </div>
+      <div id="vAiPanel" class="opt hidden">
+        <label style="margin-top:0">What's the video about?</label>
+        <input type="text" id="vAiAbout" placeholder="e.g. new stickers and pins for my next con">
+        <button class="primary" id="vAiGo" style="margin-top:var(--s2)">Write the text</button>
+      </div>
+      <div id="vBigRow"><label>Big number</label><input type="text" id="vBig" maxlength="6" placeholder="13"></div>
+      <label>Title</label><input type="text" id="vTitle" maxlength="120" placeholder="New at my booth">
+      <label>Details</label><input type="text" id="vSub" maxlength="200" placeholder="Heroes Dutch Comic Con · Dec 19–20 · Booth B12">
+      <label>End screen</label><input type="text" id="vEnd" maxlength="120" placeholder="Come say hi!">
+      <p class="hint" style="margin:var(--s1) 0 0">Leave a field empty to skip it. Emoji aren't shown in the video.</p>
+    </section>
+    <section class="card">
+      <h2><span class="step">4</span>Look and sound</h2>
+      <label>Seconds per photo</label>
+      <div class="range-row"><input type="range" id="vSec" min="1.5" max="6" step="0.5" value="2.5"><output id="vSecOut">2.5s</output></div>
+      <label>Longest part of each clip</label>
+      <div class="range-row"><input type="range" id="vClip" min="1" max="15" step="1" value="4"><output id="vClipOut">4s</output></div>
+      <div id="vSpeedRow"><label>Speed up clips (timelapse)</label>
+        <div class="seg" id="vSpeed"><button data-s="1">1x</button><button data-s="2" class="on">2x</button><button data-s="4">4x</button><button data-s="8">8x</button></div></div>
+      <label>Text colour</label>
+      <div class="swatches" id="vSwatches"></div>
+      <label>Music (optional)</label>
+      <label class="drop" id="vMusicDrop" style="padding:var(--s2);flex-direction:row;justify-content:center"><i data-lucide="music"></i><span id="vMusicName">Add your own or royalty-free audio</span>
+        <input type="file" id="vMusic" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden></label>
+      <p class="hint" style="margin:var(--s1) 0 0">Reels posted by the tool can't use Instagram's music library. Without music the video is silent, and you can add a sound in the app later.</p>
+    </section>
+    <section class="card">
+      <h2><span class="step">5</span>Caption <span class="muted" style="font-weight:400;font-size:14px">optional</span></h2>
+      <textarea id="vCaption" maxlength="2200" placeholder="You can also write this later on the Plan tab" style="min-height:100px;margin-top:var(--s1)"></textarea>
+      <button class="primary big" id="vGo" style="margin-top:var(--s2)"><i data-lucide="clapperboard"></i>Make the video</button>
+      <div id="vProgress" class="hidden"><div class="bar"><div id="vBar"></div></div><p class="hint" id="vStatus" style="margin:var(--s1) 0 0"></p></div>
+      <div class="msg" id="vResult"></div>
+      <div id="vDone" class="vresult hidden">
+        <video id="vPreview" controls playsinline></video>
+        <div><h3 style="margin-top:0">Saved as a Reel draft</h3>
+          <p class="hint" id="vDoneInfo"></p>
+          <div class="row"><button class="primary small" id="vToPlan">Schedule it on Plan <i data-lucide="arrow-right" class="i16"></i></button>
+          <button class="small" id="vAgain">Make another</button></div></div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <!-- ======================= PLAN ======================= -->
 <div class="tab hidden" id="tab-plan">
+  <div class="pagehead"><h1>Plan</h1><p>What's coming up, and everything you've saved or scheduled.</p></div>
   <section class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Calendar</h2><button class="small" id="planReload">↻</button></div>
+    <div class="row between"><h2 style="margin:0"><span class="ibox green"><i data-lucide="calendar"></i></span>Calendar</h2><button class="icon" id="planReload" aria-label="Reload"><i data-lucide="refresh-cw"></i></button></div>
     <div id="planCons"></div>
-    <div id="planAgenda"><p class="hint">Loading…</p></div>
-    <details style="margin-top:12px"><summary>Recently posted</summary><div id="planPast"></div></details>
+    <div id="planAgenda"><p class="hint">Loading</p></div>
+    <details style="margin-top:var(--s2)"><summary>Recently posted <i data-lucide="chevron-down"></i></summary><div id="planPast"></div></details>
   </section>
   <section class="card">
-    <h2>Drafts & scheduled</h2>
-    <div id="draftList"><p class="hint">Loading…</p></div>
+    <h2><span class="ibox yellow"><i data-lucide="file-text"></i></span>Drafts and scheduled</h2>
+    <div id="draftList"><p class="hint">Loading</p></div>
   </section>
 </div>
 
 <!-- ======================= STATS ======================= -->
 <div class="tab hidden" id="tab-stats">
-  <section class="card">
-    <div class="row" style="justify-content:space-between">
+  <div class="pagehead"><h1>Stats</h1><p id="statsWhen">Loading</p></div>
+  <section class="card feature">
+    <div class="row between" style="margin-bottom:var(--s2)">
       <h2 style="margin:0">Overview</h2>
-      <button class="small" id="statsRefresh">↻ Refresh</button>
+      <button class="small" id="statsRefresh"><i data-lucide="refresh-cw" class="i16"></i>Refresh</button>
     </div>
-    <p class="hint" id="statsWhen" style="margin-top:4px"></p>
     <div class="tiles" id="statTiles"></div>
-    <div id="acct30" class="hint" style="margin-top:10px"></div>
+    <div id="acct30" class="hint" style="margin:var(--s2) 0 0"></div>
   </section>
   <section class="card">
-    <h2>Followers</h2>
+    <h2><span class="ibox green"><i data-lucide="users"></i></span>Followers</h2>
     <div class="chart" id="folChart"></div>
   </section>
   <section class="card">
-    <h2>What works</h2>
+    <h2><span class="ibox yellow"><i data-lucide="chart-column"></i></span>What works</h2>
     <h3>By format</h3>
     <table id="fmtTable"></table>
     <h3>Interactions by day you posted</h3>
-    <p class="hint">Average likes + comments + saves + shares per post. Small samples, so treat these as hints.</p>
+    <p class="hint">Average likes, comments, saves and shares per post. Small samples, so treat these as hints.</p>
     <div class="chart" id="wdChart"></div>
     <h3>By time of day</h3>
     <table id="slotTable"></table>
   </section>
   <section class="card">
-    <h2>Top posts</h2>
+    <h2><span class="ibox orange"><i data-lucide="star"></i></span>Top posts</h2>
     <div class="plist" id="topPosts"></div>
   </section>
 </div>
 
 <!-- ======================= IDEAS ======================= -->
 <div class="tab hidden" id="tab-ideas">
+  <div class="pagehead"><h1>Ideas</h1><p>Tips from your own numbers, and post ideas written by Claude.</p></div>
   <section class="card">
-    <h2>Quick tips</h2>
-    <p class="hint">Based on your own numbers and calendar. Free, no AI.</p>
+    <h2><span class="ibox green"><i data-lucide="lightbulb"></i></span>Quick tips</h2>
+    <p class="hint">Based on your numbers and calendar. Free, no AI.</p>
     <ul class="tips" id="tips"></ul>
   </section>
-  <section class="card">
-    <h2>✨ Ideas from Claude</h2>
-    <p class="hint">Uses your stats, conventions and business profile (Settings).</p>
+  <section class="card patterned">
+    <h2><span class="ibox orange"><i data-lucide="sparkles"></i></span>Ideas from Claude</h2>
+    <p class="hint">Uses your stats, conventions and business profile from Settings.</p>
     <input type="text" id="ideaFocus" placeholder="Optional focus, e.g. promote my booth at Heroes Dutch Comic Con">
-    <button class="primary big" id="ideaGo" style="margin-top:10px">Get ideas</button>
-    <div id="ideaOut"></div>
+    <button class="primary big" id="ideaGo" style="margin-top:var(--s2)">Get ideas <i data-lucide="arrow-right"></i></button>
   </section>
+  <div id="ideaOut"></div>
 </div>
 
 <!-- ======================= SETTINGS ======================= -->
 <div class="tab hidden" id="tab-settings">
+  <div class="pagehead"><h1>Settings</h1><p>Your business details help Claude write captions and ideas that sound like you.</p></div>
   <section class="card">
-    <h2>About your business</h2>
-    <p class="hint">Claude uses this to write captions and ideas that sound like you.</p>
-    <label>What do you make / sell?</label><textarea id="sAbout" style="min-height:80px" placeholder="e.g. Original fantasy art prints, stickers and enamel pins. I sell at Dutch and Belgian cons."></textarea>
-    <label>Who's your audience?</label><input type="text" id="sAudience" placeholder="e.g. anime & fantasy fans, 18-35">
+    <h2><span class="ibox orange"><i data-lucide="store"></i></span>About your business</h2>
+    <label>What do you make or sell?</label><textarea id="sAbout" style="min-height:80px" placeholder="e.g. Original fantasy art prints, stickers and enamel pins. I sell at Dutch and Belgian cons."></textarea>
+    <label>Who's your audience?</label><input type="text" id="sAudience" placeholder="e.g. anime and fantasy fans, 18-35">
     <label>Your voice</label><input type="text" id="sVoice" placeholder="e.g. warm, a bit nerdy, light humour">
     <label>Caption language</label><input type="text" id="sLang" placeholder="English">
     <label class="check"><input type="checkbox" id="sFaceless" checked>
-      <span>Never suggest showing my face or me on video<br><span class="hint">Ideas stick to hands-only clips, product shots, timelapses and text-on-screen Reels.</span></span></label>
-    <button class="primary" id="sSaveProfile">Save</button> <span class="count" id="sSaved"></span>
+      <span>Never suggest showing my face or me on video<br><span class="muted" style="font-size:13px">Ideas stick to hands-only clips, product shots, timelapses and text-on-screen Reels.</span></span></label>
+    <div class="row"><button class="primary" id="sSaveProfile">Save</button><span class="count" id="sSaved"></span></div>
   </section>
 
   <section class="card">
-    <h2>Conventions</h2>
+    <h2><span class="ibox yellow"><i data-lucide="tent"></i></span>Conventions</h2>
     <div id="conList"></div>
-    <details style="margin-top:10px"><summary>+ Add convention</summary>
+    <details style="margin-top:var(--s2)"><summary>Add convention <i data-lucide="chevron-down"></i></summary>
       <label>Name</label><input type="text" id="conName" placeholder="Heroes Dutch Comic Con">
       <div class="row"><div class="grow"><label>Start</label><input type="date" id="conStart"></div>
         <div class="grow"><label>End</label><input type="date" id="conEnd"></div></div>
       <label>Location</label><input type="text" id="conLoc" placeholder="Jaarbeurs, Utrecht">
-      <label>Booth / table</label><input type="text" id="conBooth" placeholder="Artist Alley B12">
-      <button class="primary" id="conAdd" style="margin-top:10px">Add</button>
+      <label>Booth or table</label><input type="text" id="conBooth" placeholder="Artist Alley B12">
+      <button class="primary" id="conAdd" style="margin-top:var(--s2)">Add</button>
     </details>
   </section>
 
   <section class="card">
-    <h2>Hashtag sets</h2>
+    <h2><span class="ibox green"><i data-lucide="hash"></i></span>Hashtag sets</h2>
     <div id="hashList"></div>
-    <details style="margin-top:10px"><summary>+ Add hashtag set</summary>
+    <details style="margin-top:var(--s2)"><summary>Add hashtag set <i data-lucide="chevron-down"></i></summary>
       <label>Name</label><input type="text" id="hashName" placeholder="Convention">
       <label>Hashtags</label><textarea id="hashText" style="min-height:70px" placeholder="#artistalley #comiccon #dutchartist"></textarea>
-      <button class="primary" id="hashAdd" style="margin-top:10px">Add</button>
+      <button class="primary" id="hashAdd" style="margin-top:var(--s2)">Add</button>
     </details>
   </section>
 
   <section class="card">
-    <h2>Caption templates</h2>
+    <h2><span class="ibox orange"><i data-lucide="file-text"></i></span>Caption templates</h2>
     <div id="tplList"></div>
-    <details style="margin-top:10px"><summary>+ Add template</summary>
+    <details style="margin-top:var(--s2)"><summary>Add template <i data-lucide="chevron-down"></i></summary>
       <label>Name</label><input type="text" id="tplName" placeholder="Convention footer">
-      <label>Text</label><textarea id="tplText" style="min-height:80px" placeholder="📍 Find me at {booth}&#10;🛒 Shop link in bio"></textarea>
-      <button class="primary" id="tplAdd" style="margin-top:10px">Add</button>
+      <label>Text</label><textarea id="tplText" style="min-height:80px" placeholder="Find me at Artist Alley B12&#10;Shop link in bio"></textarea>
+      <button class="primary" id="tplAdd" style="margin-top:var(--s2)">Add</button>
     </details>
   </section>
 
   <section class="card">
-    <h2>Connection</h2>
+    <h2><span class="ibox yellow"><i data-lucide="link"></i></span>Connection</h2>
     <p class="hint" id="connInfo"></p>
     <div class="row">
       <button id="testBtn">Test public link</button>
@@ -368,18 +581,37 @@
 </div>
 </main>
 
-<nav class="hidden" id="nav"><div class="in">
-  <button data-t="swap"><b>🔁</b>Swap</button>
-  <button data-t="create"><b>➕</b>Create</button>
-  <button data-t="plan"><b>🗓️</b>Plan</button>
-  <button data-t="stats"><b>📊</b>Stats</button>
-  <button data-t="ideas"><b>💡</b>Ideas</button>
-  <button data-t="settings"><b>⚙️</b>Settings</button>
+<nav class="tabs hidden" id="nav"><div class="in">
+  <button data-t="swap"><i data-lucide="repeat"></i>Swap<span class="pip"></span></button>
+  <button data-t="create"><i data-lucide="square-plus"></i>Create<span class="pip"></span></button>
+  <button data-t="plan"><i data-lucide="calendar"></i>Plan<span class="pip"></span></button>
+  <button data-t="stats"><i data-lucide="chart-column"></i>Stats<span class="pip"></span></button>
+  <button data-t="ideas"><i data-lucide="lightbulb"></i>Ideas<span class="pip"></span></button>
+  <button data-t="settings"><i data-lucide="settings"></i>Settings<span class="pip"></span></button>
 </div></nav>
 
 <script>
 const $ = id => document.getElementById(id);
 const S = { status: null, posts: null, settings: null };
+
+// icons: any <i data-lucide> added to the page is turned into an SVG
+const ic = (name, cls = "") => `<i data-lucide="${name}"${cls ? ` class="${cls}"` : ""}></i>`;
+let iconQueued = false;
+function drawIcons() { iconQueued = false; if (window.lucide) lucide.createIcons(); }
+new MutationObserver(() => { if (!iconQueued && document.querySelector("i[data-lucide]")) { iconQueued = true; requestAnimationFrame(drawIcons); } })
+  .observe(document.body, { childList: true, subtree: true });
+drawIcons();
+
+// header shadow on scroll
+addEventListener("scroll", () => $("top").classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+// fade-up reveal for cards
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } }), { threshold: 0.08 });
+function reveal(root) {
+  root.querySelectorAll(".pagehead, .card, .idea, .seg").forEach((el, i) => {
+    el.classList.remove("visible"); el.classList.add("reveal"); el.style.transitionDelay = Math.min(i, 4) * 80 + "ms"; io.observe(el);
+  });
+}
 
 async function api(path, opts = {}) {
   if (opts.json) { opts.body = JSON.stringify(opts.json); opts.headers = { "content-type": "application/json" }; opts.method = opts.method || "POST"; delete opts.json; }
@@ -389,13 +621,19 @@ async function api(path, opts = {}) {
   return body;
 }
 const show = (el, kind, html) => { el.className = "msg " + kind; el.innerHTML = html; };
+const line = (icon, html) => `<div class="line">${ic(icon)}<div>${html}</div></div>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v => v == null ? "–" : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(Math.round(v * 10) / 10));
 const pct = v => v == null ? "–" : (v * 100).toFixed(1) + "%";
 const fmtWhen = iso => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const dayKey = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+const shortDate = s => new Date(s + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
 const localInput = d => { const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
-const busy = (btn, on, label) => { if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + (label || ""); btn.disabled = true; } else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; } };
+const LOADING = '<span class="loading"><i></i><i></i><i></i></span>';
+const busy = (btn, on, label) => { if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = LOADING + " " + (label || ""); btn.disabled = true; } else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; } };
+const daysUntil = s => Math.ceil((new Date(s + "T00:00") - new Date(new Date().toDateString())) / 864e5);
+const conDates = c => c.end && c.end !== c.start ? `${shortDate(c.start)} – ${shortDate(c.end)}` : shortDate(c.start);
+const upcomingCons = () => (S.settings?.conventions || []).filter(c => (c.end || c.start) >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.start.localeCompare(b.start));
 
 // ---------------------------------------------------------------- tagging helper
 class Tagger {
@@ -421,10 +659,10 @@ class Tagger {
   render() {
     this.stage.querySelectorAll(".dot").forEach(d => d.remove());
     const all = this.tags.map(t => ({ ...t, label: "@" + t.username }));
-    if (this.pending) all.push({ ...this.pending, label: "＋" });
+    if (this.pending) all.push({ ...this.pending, label: "+" });
     for (const t of all) { const d = document.createElement("div"); d.className = "dot"; d.textContent = t.label;
       d.style.left = t.x * 100 + "%"; d.style.top = t.y * 100 + "%"; this.stage.appendChild(d); }
-    this.chips.innerHTML = this.tags.map((t, i) => `<span class="chip">@${esc(t.username)}<button data-i="${i}" aria-label="Remove">✕</button></span>`).join("");
+    this.chips.innerHTML = this.tags.map((t, i) => `<span class="chip">@${esc(t.username)}<button data-i="${i}" aria-label="Remove">${ic("x")}</button></span>`).join("");
     this.chips.querySelectorAll("button").forEach(b => b.onclick = () => { this.tags.splice(+b.dataset.i, 1); this.render(); });
   }
 }
@@ -439,6 +677,7 @@ function go(tab) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
   try { localStorage.setItem("tab", tab); } catch {}
   window.scrollTo(0, 0);
+  reveal($("tab-" + tab));
   loaders[tab]?.();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
@@ -453,9 +692,10 @@ const thumbOf = p => p.media_type === "VIDEO" ? p.thumbnail_url : p.media_url;
 // ---------------------------------------------------------------- boot
 async function boot() {
   S.status = await api("/api/status");
-  if (!S.status.connected) { $("who").textContent = "Not connected"; $("setup").classList.remove("hidden"); return; }
-  $("who").textContent = "@" + (S.status.username || "?");
+  if (!S.status.connected) { $("who").innerHTML = '<span class="badge-dot"></span>Not connected'; $("setup").classList.remove("hidden"); reveal($("setup")); return; }
+  $("who").className = "badge"; $("who").innerHTML = `<span class="badge-dot"></span>@${esc(S.status.username || "?")}`;
   $("nav").classList.remove("hidden");
+  getSettings().catch(() => {});
   let t = "swap"; try { t = localStorage.getItem("tab") || "swap"; } catch {}
   go($("tab-" + t) ? t : "swap");
 }
@@ -464,15 +704,15 @@ $("connectBtn").onclick = async () => {
   const fd = new FormData();
   fd.append("app_id", $("appId").value); fd.append("app_secret", $("appSecret").value); fd.append("user_token", $("userToken").value);
   if (!$("pagePick").classList.contains("hidden")) fd.append("page_id", $("pageId").value);
-  busy($("connectBtn"), true, "Connecting"); show($("setupMsg"), "info", "Connecting…");
+  busy($("connectBtn"), true, "Connecting"); show($("setupMsg"), "info", "Connecting");
   try {
     const r = await api("/api/setup", { method: "POST", body: fd });
     if (r.choose_page) {
       $("pageId").innerHTML = r.choose_page.map(p => `<option value="${esc(p.id)}">@${esc(p.username)} (${esc(p.name)})</option>`).join("");
       $("pagePick").classList.remove("hidden");
       show($("setupMsg"), "info", "You have several linked accounts. Pick one and press Connect again.");
-    } else { show($("setupMsg"), "ok", "Connected as @" + esc(r.username) + "!"); setTimeout(() => location.reload(), 900); }
-  } catch (e) { show($("setupMsg"), "bad", esc(e.message)); }
+    } else { show($("setupMsg"), "ok", line("circle-check", "Connected as @" + esc(r.username))); setTimeout(() => location.reload(), 900); }
+  } catch (e) { show($("setupMsg"), "bad", line("triangle-alert", esc(e.message))); }
   busy($("connectBtn"), false);
 };
 
@@ -481,7 +721,11 @@ const sw = { oldId: null, oldCaption: "", file: null };
 const swTag = new Tagger({ stage: $("swapStage"), img: $("swapPreview"), chips: $("swapChips"), box: $("swapTagbox"),
   input: $("swapTagName"), add: $("swapTagAdd"), cancel: $("swapTagCancel") });
 loaders.swap = async (force) => {
-  $("swapPosts").innerHTML = '<p class="hint">Loading your posts…</p>';
+  $("swapPosts").innerHTML = '<p class="hint">Loading your posts</p>';
+  getSettings().then(() => {
+    const c = upcomingCons()[0];
+    if (c) { const d = daysUntil(c.start); $("swapCon").innerHTML = `<span class="badge-dot"></span>${esc(c.name)} ${d > 0 ? `in ${d} day${d === 1 ? "" : "s"}` : "is on now"}`; $("swapCon").classList.remove("hidden"); }
+  }).catch(() => {});
   try {
     await getPosts(force); renderSwapPosts();
     if (!sw.oldId) { const cur = S.posts.find(p => p.id === S.status.current_schedule_id); if (cur) swSelect(cur.id); }
@@ -489,8 +733,8 @@ loaders.swap = async (force) => {
 };
 function renderSwapPosts() {
   $("swapPosts").innerHTML = S.posts.map(p => {
-    const b = p.id === S.status.current_schedule_id ? "current schedule" : (p.media_type === "VIDEO" ? "video" : p.media_type === "CAROUSEL_ALBUM" ? "carousel" : "");
-    return `<button class="post ${p.id === sw.oldId ? "sel" : ""}" data-id="${esc(p.id)}">${thumbOf(p) ? `<img src="${esc(thumbOf(p))}" alt="" loading="lazy">` : ""}${b ? `<span class="badge">${b}</span>` : ""}</button>`;
+    const b = p.id === S.status.current_schedule_id ? "Schedule" : (p.media_type === "VIDEO" ? "Reel" : p.media_type === "CAROUSEL_ALBUM" ? "Carousel" : "");
+    return `<button class="post ${p.id === sw.oldId ? "sel" : ""}" data-id="${esc(p.id)}">${thumbOf(p) ? `<img src="${esc(thumbOf(p))}" alt="" loading="lazy">` : ""}${b ? `<span class="tagp">${b}</span>` : ""}<span class="tick">${ic("check")}</span></button>`;
   }).join("") || '<p class="hint">No posts yet.</p>';
   $("swapPosts").querySelectorAll(".post").forEach(b => b.onclick = () => swSelect(b.dataset.id));
   $("swapNone").classList.toggle("sel-outline", sw.oldId === null);
@@ -525,24 +769,24 @@ $("swapGo").onclick = async () => {
   const fd = new FormData();
   fd.append("image", sw.file); fd.append("caption", $("swapCaption").value); fd.append("tags", JSON.stringify(swTag.tags));
   fd.append("old_id", sw.oldId || ""); fd.append("delete_old", del ? "true" : "false"); fd.append("fit", $("swapFit").value);
-  busy($("swapGo"), true, "Posting… (~30s)");
-  show($("swapResult"), "info", "Uploading and waiting for Instagram to process the image…");
+  busy($("swapGo"), true, "Posting (about 30s)");
+  show($("swapResult"), "info", "Uploading and waiting for Instagram to process the image.");
   try {
     const r = await api("/api/replace", { method: "POST", body: fd });
     show($("swapResult"), "ok", resultHtml(r));
     sw.file = null; sw.oldId = null; $("swapFile").value = ""; $("swapCaption").value = ""; swCount();
-    $("swapStage").style.display = "none"; $("swapDrop").style.display = "block";
+    $("swapStage").style.display = "none"; $("swapDrop").style.display = "flex";
     $("swapTagHint").classList.add("hidden"); $("swapChange").classList.add("hidden"); swTag.reset();
     loaders.swap(true);
-  } catch (e) { show($("swapResult"), "bad", "❌ " + esc(e.message)); }
+  } catch (e) { show($("swapResult"), "bad", line("triangle-alert", esc(e.message))); }
   busy($("swapGo"), false); swGo();
 };
 function resultHtml(r) {
-  let h = "✅ Live on Instagram" + (r.permalink ? `: <a href="${esc(r.permalink)}" target="_blank" rel="noopener">open post</a>` : "") + ".";
-  if (r.deleted) h += "<br>🗑️ Old post deleted.";
-  if (r.delete_error) h += `<br>⚠️ Couldn't delete the old post: ${esc(r.delete_error)}. You can delete it in the app.`;
-  if (r.config_issue) h += `<br>⚠️ Instagram noted: ${esc(r.config_issue)} (e.g. some tags didn't stick).`;
-  if (r.note) h += `<br><span class="hint">${esc(r.note)}</span>`;
+  let h = line("circle-check", "Live on Instagram" + (r.permalink ? `: <a href="${esc(r.permalink)}" target="_blank" rel="noopener">open post</a>` : "") + ".");
+  if (r.deleted) h += line("trash-2", "Old post deleted.");
+  if (r.delete_error) h += line("triangle-alert", `Couldn't delete the old post: ${esc(r.delete_error)}. You can delete it in the app.`);
+  if (r.config_issue) h += line("info", `Instagram noted: ${esc(r.config_issue)} (for example, some tags didn't stick).`);
+  if (r.note) h += line("info", esc(r.note));
   return h;
 }
 
@@ -550,21 +794,28 @@ function resultHtml(r) {
 const cr = { kind: "image", files: [] };
 const cTag = new Tagger({ stage: $("cStage"), img: $("cPreview"), chips: $("cChips"), box: $("cTagbox"),
   input: $("cTagName"), add: $("cTagAdd"), cancel: $("cTagCancel") });
-const kindText = { image: "📷 Tap to choose a photo", carousel: "🖼️ Tap to choose 2–10 photos/videos", reel: "🎬 Tap to choose a video (MP4/MOV)" };
+const kindText = { image: ["Tap to choose a photo", "JPG, PNG or HEIC"], carousel: ["Tap to choose 2 to 10 photos or videos", "Photos, MP4 or MOV"], reel: ["Tap to choose a video", "MP4 or MOV, vertical works best"] };
 function setKind(k) {
   cr.kind = k;
   document.querySelectorAll("#kindSeg button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
-  $("cDropText").textContent = kindText[k];
+  $("cDropText").textContent = kindText[k][0]; $("cDropSub").textContent = kindText[k][1];
   $("cFile").multiple = k === "carousel";
   $("cFile").accept = k === "image" ? "image/*" : k === "reel" ? "video/mp4,video/quicktime" : "image/*,video/mp4,video/quicktime";
   clearFiles();
 }
 document.querySelectorAll("#kindSeg button").forEach(b => b.onclick = () => setKind(b.dataset.k));
+function setMode(m) {
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("postMode").classList.toggle("hidden", m !== "post"); $("videoMode").classList.toggle("hidden", m !== "video");
+  reveal($(m === "post" ? "postMode" : "videoMode"));
+  if (m === "video") vmInit();
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
 function clearFiles() {
   cr.files = []; $("cFile").value = ""; cTag.reset();
-  ["cStage"].forEach(i => $(i).style.display = "none");
+  $("cStage").style.display = "none";
   ["cStrip", "cVideo", "cChange", "cTagHint"].forEach(i => $(i).classList.add("hidden"));
-  $("cDrop").style.display = "block";
+  $("cDrop").style.display = "flex";
 }
 $("cFile").onchange = e => {
   const fs = [...e.target.files]; if (!fs.length) return;
@@ -573,7 +824,7 @@ $("cFile").onchange = e => {
   if (cr.kind === "image") { $("cPreview").src = URL.createObjectURL(fs[0]); $("cStage").style.display = "block"; $("cTagHint").classList.remove("hidden"); }
   else if (cr.kind === "reel") { $("cVideo").src = URL.createObjectURL(fs[0]); $("cVideo").classList.remove("hidden"); }
   else {
-    $("cStrip").innerHTML = fs.map((f, i) => f.type.startsWith("video") ? `<div class="th">🎬<span>${i + 1}</span></div>`
+    $("cStrip").innerHTML = fs.map((f, i) => f.type.startsWith("video") ? `<div class="th">${ic("film")}<span>${i + 1}</span></div>`
       : `<div class="th"><img src="${URL.createObjectURL(f)}" alt=""><span>${i + 1}</span></div>`).join("");
     $("cStrip").classList.remove("hidden");
   }
@@ -585,35 +836,34 @@ function insertText(t) { const c = $("cCaption"); c.value = c.value.trimEnd() + 
 
 loaders.create = async () => {
   const s = await getSettings();
-  $("insHash").innerHTML = '<option value="">+ Hashtag set</option>' + s.hashtag_sets.map((h, i) => `<option value="${i}">${esc(h.name)}</option>`).join("");
-  $("insTpl").innerHTML = '<option value="">+ Template</option>' + s.templates.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("");
+  $("insHash").innerHTML = '<option value="">Hashtag set</option>' + s.hashtag_sets.map((h, i) => `<option value="${i}">${esc(h.name)}</option>`).join("");
+  $("insTpl").innerHTML = '<option value="">Template</option>' + s.templates.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("");
   if (!$("cWhen").value) { const d = new Date(Date.now() + 864e5); d.setHours(19, 0, 0, 0); $("cWhen").value = localInput(d); }
+  if (!$("videoMode").classList.contains("hidden")) vmInit();
   try {
     await getPosts();
     const keep = $("cReplace").value;
     $("cReplace").innerHTML = '<option value="">Don\'t delete anything</option>' + S.posts.map(p =>
-      `<option value="${esc(p.id)}">${p.id === S.status.current_schedule_id ? "⭐ " : ""}${esc(new Date(p.timestamp).toLocaleDateString())}: ${esc((p.caption || "(no caption)").slice(0, 50))}</option>`).join("");
+      `<option value="${esc(p.id)}">${p.id === S.status.current_schedule_id ? "Current schedule · " : ""}${esc(new Date(p.timestamp).toLocaleDateString())}: ${esc((p.caption || "(no caption)").slice(0, 50))}</option>`).join("");
     $("cReplace").value = keep;
   } catch {}
 };
 $("insHash").onchange = e => { if (e.target.value !== "") insertText(S.settings.hashtag_sets[+e.target.value].text); e.target.value = ""; };
 $("insTpl").onchange = e => { if (e.target.value !== "") insertText(S.settings.templates[+e.target.value].text); e.target.value = ""; };
 
-$("aiOpen").onclick = () => {
-  if (!S.status.ai_enabled) { alert("Add ANTHROPIC_API_KEY to the container settings to use AI (see README)."); return; }
-  $("aiPanel").classList.toggle("hidden");
-};
+const needAI = () => { if (!S.status.ai_enabled) { alert("Add ANTHROPIC_API_KEY to the container settings to use AI (see README)."); return false; } return true; };
+$("aiOpen").onclick = () => { if (needAI()) $("aiPanel").classList.toggle("hidden"); };
 $("aiGo").onclick = async () => {
   const fd = new FormData();
   fd.append("about", $("aiAbout").value); fd.append("tone", $("aiTone").value);
   fd.append("kind", { image: "photo", carousel: "carousel", reel: "Reel" }[cr.kind]);
   const img = cr.files.find(f => f.type.startsWith("image")); if (img) fd.append("image", img);
-  busy($("aiGo"), true, "Thinking…"); $("aiOut").innerHTML = "";
+  busy($("aiGo"), true, "Thinking"); $("aiOut").innerHTML = "";
   try {
     const r = await api("/api/ai/caption", { method: "POST", body: fd });
-    let h = (r.captions || []).map((c, i) => `<div class="opt"><div class="lbl">${esc(c.label || "Option " + (i + 1))}</div><p>${esc(c.text)}</p><button class="small primary" data-c="${i}">Use this</button></div>`).join("");
-    if (r.hashtags?.length) h += `<div class="opt"><div class="lbl">Hashtags</div><p>${esc(r.hashtags.join(" "))}</p><button class="small" id="aiTags">Add hashtags</button></div>`;
-    if (r.alt_text) h += `<p class="hint" style="margin-top:8px">Image description: ${esc(r.alt_text)}</p>`;
+    let h = (r.captions || []).map((c, i) => `<div class="opt" style="background:#fff;border:1px solid var(--border)"><div class="lbl">${esc(c.label || "Option " + (i + 1))}</div><p>${esc(c.text)}</p><button class="small primary" data-c="${i}">Use this</button></div>`).join("");
+    if (r.hashtags?.length) h += `<div class="opt" style="background:#fff;border:1px solid var(--border)"><div class="lbl">Hashtags</div><p>${esc(r.hashtags.join(" "))}</p><button class="small" id="aiTags">Add hashtags</button></div>`;
+    if (r.alt_text) h += `<p class="hint" style="margin:var(--s1) 0 0">Image description: ${esc(r.alt_text)}</p>`;
     $("aiOut").innerHTML = h;
     $("aiOut").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { $("cCaption").value = r.captions[+b.dataset.c].text; cCount(); });
     if ($("aiTags")) $("aiTags").onclick = () => insertText(r.hashtags.join(" "));
@@ -633,19 +883,134 @@ async function submitCreate(action, btn) {
   fd.append("kind", cr.kind); fd.append("caption", $("cCaption").value); fd.append("tags", JSON.stringify(cTag.tags));
   fd.append("fit", $("cFit").value); fd.append("replace_id", $("cReplace").value); fd.append("action", action);
   if (action === "schedule") fd.append("scheduled_at", new Date($("cWhen").value).toISOString());
-  busy(btn, true, action === "now" ? "Posting…" : "Saving…");
-  show($("cResult"), "info", action === "now" ? "Uploading and waiting for Instagram… Reels can take a few minutes." : "Saving…");
+  busy(btn, true, action === "now" ? "Posting" : "Saving");
+  show($("cResult"), "info", action === "now" ? "Uploading and waiting for Instagram. Reels can take a few minutes." : "Saving");
   try {
     const r = await api("/api/drafts", { method: "POST", body: fd });
     if (action === "now") { if (r.ok) show($("cResult"), "ok", resultHtml(r)); else throw new Error(r.error); }
-    else show($("cResult"), "ok", action === "schedule" ? `🗓️ Scheduled for ${esc(fmtWhen($("cWhen").value))}. See the Plan tab.` : "💾 Saved as a draft. Find it on the Plan tab.");
+    else show($("cResult"), "ok", action === "schedule" ? line("calendar-check", `Scheduled for ${esc(fmtWhen($("cWhen").value))}. See the Plan tab.`) : line("save", "Saved as a draft. Find it on the Plan tab."));
     clearFiles(); $("cCaption").value = ""; cCount(); $("cReplace").value = ""; S.posts = null;
-  } catch (e) { show($("cResult"), "bad", "❌ " + esc(e.message)); }
+  } catch (e) { show($("cResult"), "bad", line("triangle-alert", esc(e.message))); }
   busy(btn, false);
 }
 $("cDraft").onclick = () => submitCreate("draft", $("cDraft"));
 $("cSchedule").onclick = () => submitCreate("schedule", $("cSchedule"));
 $("cNow").onclick = () => submitCreate("now", $("cNow"));
+
+// ---------------------------------------------------------------- video maker
+const VSTYLES = {
+  showcase: { icon: "layers", tint: "orange", name: "Showcase", desc: "Title card, then each photo with a line of text", item: "Text (optional)" },
+  announcement: { icon: "megaphone", tint: "green", name: "Announcement", desc: "Your title and details stay on screen over the photos", item: "" },
+  countdown: { icon: "hourglass", tint: "yellow", name: "Countdown", desc: "Big \"days to go\" card for your next convention", item: "Text (optional)" },
+  process: { icon: "hammer", tint: "orange", name: "Process", desc: "Step labels, clips sped up like a timelapse", item: "Step label" },
+};
+const SWATCHES = ["#5EA832", "#E8D87A", "#F08A5D", "#FFFFFF", "#6AA9E9", "#E26D9A"];
+const vm = { style: "showcase", items: [], speed: 2, accent: SWATCHES[0], music: null, inited: false, job: null };
+function vmInit() {
+  $("vNoFfmpeg").classList.toggle("hidden", S.status.video_enabled !== false);
+  if (!vm.inited) {
+    vm.inited = true;
+    $("vStyles").innerHTML = Object.entries(VSTYLES).map(([k, s]) => `<button class="style" data-s="${k}"><span class="ibox ${s.tint}">${ic(s.icon)}</span><b>${s.name}</b><span>${s.desc}</span></button>`).join("");
+    $("vStyles").querySelectorAll(".style").forEach(b => b.onclick = () => vmStyle(b.dataset.s));
+    $("vSwatches").innerHTML = SWATCHES.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("") + '<input type="color" id="vColor" value="#5EA832" aria-label="Pick any colour">';
+    $("vSwatches").querySelectorAll(".sw").forEach(b => b.onclick = () => vmAccent(b.dataset.c));
+    $("vColor").oninput = e => vmAccent(e.target.value);
+    vmStyle(vm.style); vmAccent(vm.accent);
+  }
+  const cons = upcomingCons();
+  $("vCon").innerHTML = '<option value="">From a convention</option>' + cons.map((c, i) => `<option value="${i}">${esc(c.name)} (${esc(conDates(c))})</option>`).join("");
+}
+function vmStyle(s) {
+  vm.style = s;
+  $("vStyles").querySelectorAll(".style").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  $("vBigRow").classList.toggle("hidden", s !== "countdown");
+  $("vSpeedRow").classList.toggle("hidden", s !== "process");
+  $("vItemsHint").textContent = s === "announcement" ? "Add up to 20. They play behind your title, like a slideshow. Without photos you get a plain title card."
+    : s === "process" ? "Add them in order. Each gets a step label; clips are sped up." : "Add up to 20. Each one can get its own line of text.";
+  vmRender();
+}
+function vmAccent(c) { vm.accent = c; $("vSwatches").querySelectorAll(".sw").forEach(b => b.classList.toggle("on", b.dataset.c.toLowerCase() === c.toLowerCase())); }
+function vmRender() {
+  const ph = VSTYLES[vm.style].item;
+  $("vItems").innerHTML = vm.items.map((it, i) => `<div class="vitem">
+    <div class="vthumb">${it.video ? `<video src="${it.url}#t=0.5" muted playsinline preload="metadata"></video>` : `<img src="${it.url}" alt="">`}<span class="n">${i + 1}</span></div>
+    <div class="grow">${ph ? `<input type="text" data-i="${i}" value="${esc(it.text)}" placeholder="${esc(vm.style === "process" ? "Step " + (i + 1) : ph)}" maxlength="80">` : `<span class="muted" style="font-size:14px">${it.video ? "Clip" : "Photo"} ${i + 1}</span>`}</div>
+    <div class="mv"><button data-up="${i}" aria-label="Move up" ${i ? "" : "disabled"}>${ic("arrow-up")}</button><button data-down="${i}" aria-label="Move down" ${i < vm.items.length - 1 ? "" : "disabled"}>${ic("arrow-down")}</button></div>
+    <button class="icon plain" data-rm="${i}" aria-label="Remove">${ic("x")}</button></div>`).join("");
+  $("vItems").querySelectorAll("input[data-i]").forEach(inp => inp.oninput = () => vm.items[+inp.dataset.i].text = inp.value);
+  const swap = (a, b) => { [vm.items[a], vm.items[b]] = [vm.items[b], vm.items[a]]; vmRender(); };
+  $("vItems").querySelectorAll("[data-up]").forEach(b => b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1));
+  $("vItems").querySelectorAll("[data-down]").forEach(b => b.onclick = () => swap(+b.dataset.down, +b.dataset.down + 1));
+  $("vItems").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { vm.items.splice(+b.dataset.rm, 1); vmRender(); });
+  $("vDrop").style.display = vm.items.length ? "none" : "flex";
+  $("vMore").classList.toggle("hidden", !vm.items.length || vm.items.length >= 20);
+}
+$("vFile").onchange = e => {
+  const fs = [...e.target.files]; e.target.value = "";
+  for (const f of fs) { if (vm.items.length >= 20) { alert("At most 20 photos or clips."); break; }
+    vm.items.push({ file: f, url: URL.createObjectURL(f), video: f.type.startsWith("video") || /\.(mp4|mov)$/i.test(f.name), text: "" }); }
+  vmRender();
+};
+$("vAddMore").onclick = () => $("vFile").click();
+$("vSpeed").querySelectorAll("button").forEach(b => b.onclick = () => { vm.speed = +b.dataset.s; $("vSpeed").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+$("vSec").oninput = () => $("vSecOut").textContent = $("vSec").value + "s";
+$("vClip").oninput = () => $("vClipOut").textContent = $("vClip").value + "s";
+$("vMusic").onchange = e => { vm.music = e.target.files[0] || null; $("vMusicName").textContent = vm.music ? vm.music.name : "Add your own or royalty-free audio"; };
+$("vCon").onchange = e => {
+  if (e.target.value === "") return;
+  const c = upcomingCons()[+e.target.value], d = daysUntil(c.start), where = [c.booth, conDates(c), c.location].filter(Boolean).join(" · ");
+  if (vm.style === "countdown") { $("vBig").value = Math.max(0, d); $("vTitle").value = d === 1 ? "day to go" : "days to go"; $("vSub").value = [c.name, c.booth].filter(Boolean).join(" · "); }
+  else if (vm.style === "announcement") { $("vTitle").value = c.name; $("vSub").value = where; }
+  else if (vm.style === "process") { $("vTitle").value = ""; $("vSub").value = ""; }
+  else { $("vTitle").value = "New at my booth"; $("vSub").value = [c.name, conDates(c)].join(" · "); }
+  if (!$("vEnd").value) $("vEnd").value = c.booth ? `Come say hi at ${c.booth}` : "See you there!";
+  e.target.value = "";
+};
+$("vAiOpen").onclick = () => { if (needAI()) $("vAiPanel").classList.toggle("hidden"); };
+$("vAiGo").onclick = async () => {
+  const fd = new FormData(); fd.append("style", vm.style); fd.append("about", $("vAiAbout").value); fd.append("count", vm.items.length);
+  busy($("vAiGo"), true, "Writing");
+  try {
+    const r = await api("/api/ai/video", { method: "POST", body: fd });
+    if (vm.style === "countdown") $("vBig").value = r.big || $("vBig").value;
+    if (vm.style !== "process") { $("vTitle").value = r.title || ""; $("vSub").value = r.subtitle || ""; }
+    $("vEnd").value = r.end_text || "";
+    (r.items || []).forEach((t, i) => { if (vm.items[i]) vm.items[i].text = t; });
+    if (r.caption && !$("vCaption").value) $("vCaption").value = r.caption;
+    vmRender(); $("vAiPanel").classList.add("hidden");
+  } catch (e) { alert(e.message); }
+  busy($("vAiGo"), false);
+};
+$("vGo").onclick = async () => {
+  if (!vm.items.length && vm.style !== "announcement") { alert("Add at least one photo or clip."); return; }
+  const fd = new FormData();
+  vm.items.forEach(it => fd.append("files", it.file));
+  if (!vm.items.length) { alert("Add at least one photo or clip, so there's something to show behind the text."); return; }
+  fd.append("style", vm.style); fd.append("texts", JSON.stringify(vm.items.map(i => i.text)));
+  fd.append("title", $("vTitle").value); fd.append("subtitle", $("vSub").value); fd.append("end_text", $("vEnd").value);
+  fd.append("big", vm.style === "countdown" ? $("vBig").value : ""); fd.append("seconds", $("vSec").value); fd.append("clip_seconds", $("vClip").value);
+  fd.append("speed", vm.speed); fd.append("accent", vm.accent); fd.append("caption", $("vCaption").value);
+  if (vm.music) fd.append("music", vm.music);
+  busy($("vGo"), true, "Uploading"); $("vResult").className = "msg"; $("vDone").classList.add("hidden");
+  $("vProgress").classList.remove("hidden"); $("vBar").style.width = "4%"; $("vStatus").textContent = "Uploading your files";
+  try {
+    let job = await api("/api/video", { method: "POST", body: fd });
+    while (job.status === "queued" || job.status === "rendering") {
+      $("vBar").style.width = Math.max(6, job.progress * 100) + "%";
+      $("vStatus").textContent = job.status === "queued" ? "Waiting for another video to finish" : `Making your video, ${Math.round(job.progress * 100)}%`;
+      await new Promise(r => setTimeout(r, 1500));
+      job = await api("/api/video/" + job.id);
+    }
+    if (job.status === "failed") throw new Error(job.error);
+    $("vBar").style.width = "100%"; $("vProgress").classList.add("hidden");
+    $("vPreview").src = `/api/drafts/${job.draft_id}/file/00.mp4`;
+    $("vDoneInfo").textContent = `${job.seconds} seconds, 1080 × 1920. Add a caption and pick a time on the Plan tab, or post it from there.`;
+    $("vDone").classList.remove("hidden");
+  } catch (e) { $("vProgress").classList.add("hidden"); show($("vResult"), "bad", line("triangle-alert", esc(e.message))); }
+  busy($("vGo"), false);
+};
+$("vToPlan").onclick = () => go("plan");
+$("vAgain").onclick = () => { vm.items = []; vmRender(); $("vDone").classList.add("hidden"); $("vCaption").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); };
 
 // ================================================================ PLAN
 loaders.plan = async () => {
@@ -653,11 +1018,11 @@ loaders.plan = async () => {
     const [cal, dr] = await Promise.all([api("/api/calendar"), api("/api/drafts")]);
     const now = new Date(), todayStr = now.toISOString().slice(0, 10);
     $("planCons").innerHTML = cal.conventions.filter(c => (c.end || c.start) >= todayStr).map(c => {
-      const d = Math.ceil((new Date(c.start) - now) / 864e5);
-      return `<div class="con">🎪 <b>${esc(c.name)}</b>, ${esc(c.start)}${c.end && c.end !== c.start ? " – " + esc(c.end) : ""}${c.booth ? " · " + esc(c.booth) : ""}<br><span class="hint">${d > 0 ? `in ${d} day${d === 1 ? "" : "s"}` : "happening now"}</span></div>`;
+      const d = daysUntil(c.start);
+      return `<div class="con"><span class="ibox yellow">${ic("tent")}</span><div class="grow"><b>${esc(c.name)}</b><br><span class="muted">${esc(conDates(c))}${c.booth ? " · " + esc(c.booth) : ""}</span></div><span class="pill scheduled">${d > 0 ? `in ${d} day${d === 1 ? "" : "s"}` : "now"}</span></div>`;
     }).join("");
     const up = cal.items.filter(i => i.type !== "posted" && new Date(i.when) >= new Date(now - 864e5));
-    $("planAgenda").innerHTML = up.length ? agenda(up) : '<p class="hint" style="margin-top:10px">Nothing scheduled. Use Create, or get ideas on the Ideas tab.</p>';
+    $("planAgenda").innerHTML = up.length ? agenda(up) : '<p class="hint" style="margin-top:var(--s2)">Nothing scheduled. Use Create, or get ideas on the Ideas tab.</p>';
     const past = cal.items.filter(i => i.type === "posted").reverse();
     $("planPast").innerHTML = past.length ? agenda(past) : '<p class="hint">No posts in the last 3 weeks.</p>';
     renderDrafts(dr.drafts);
@@ -669,9 +1034,9 @@ function agenda(items) {
   for (const i of items) {
     const k = dayKey(i.when); if (k !== last) { h += `<div class="day">${esc(k)}</div>`; last = k; }
     const t = new Date(i.when).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-    const img = i.thumb && !/\.(mp4|mov)$/i.test(i.thumb) ? `<img src="${esc(i.thumb)}" alt="" loading="lazy">` : `<div class="ph">${i.kind === "reel" || i.kind === "Reel" ? "🎬" : "🖼️"}</div>`;
-    h += `<div class="ev">${img}<div class="grow"><div class="cap" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title || "(no caption)")}</div>
-      <div class="hint" style="margin:0">${t} · ${esc(i.kind)} ${i.permalink ? `· <a href="${esc(i.permalink)}" target="_blank" rel="noopener">view</a>` : ""}</div></div><span class="pill ${i.type}">${i.type}</span></div>`;
+    const img = i.thumb && !/\.(mp4|mov)$/i.test(i.thumb) ? `<img src="${esc(i.thumb)}" alt="" loading="lazy">` : `<div class="ph">${ic(i.kind === "reel" || i.kind === "Reel" ? "film" : "image")}</div>`;
+    h += `<div class="ev">${img}<div class="grow"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500">${esc(i.title || "(no caption)")}</div>
+      <div class="muted" style="font-size:13px">${t} · ${esc(i.kind)} ${i.permalink ? `· <a href="${esc(i.permalink)}" target="_blank" rel="noopener">view</a>` : ""}</div></div><span class="pill ${i.type}">${i.type}</span></div>`;
   }
   return h;
 }
@@ -680,22 +1045,23 @@ function renderDrafts(list) {
   const done = list.filter(d => d.status === "published").slice(-5).reverse();
   if (!open.length && !done.length) { $("draftList").innerHTML = '<p class="hint">No drafts yet.</p>'; return; }
   $("draftList").innerHTML = open.map(d => {
-    const f = d.files[0], isImg = !/\.(mp4|mov)$/i.test(f);
+    const f = d.files[0], isImg = !/\.(mp4|mov)$/i.test(f), src = `/api/drafts/${d.id}/file/${esc(f)}`;
     return `<div class="item" data-id="${d.id}">
-      ${isImg ? `<img src="/api/drafts/${d.id}/file/${esc(f)}" alt="" style="width:54px;height:54px;border-radius:8px;object-fit:cover">` : '<div class="ev"><div class="ph">🎬</div></div>'}
+      ${isImg ? `<img src="${src}" alt="">` : `<div class="ph" style="width:54px;height:54px">${ic("film")}</div>`}
       <div class="grow"><div>${esc((d.caption || "(no caption)").split("\n")[0].slice(0, 60))}</div>
-        <div>${esc(d.kind)}${d.files.length > 1 ? ` · ${d.files.length} items` : ""} · ${d.scheduled_at && d.status === "scheduled" ? "🗓️ " + esc(fmtWhen(d.scheduled_at)) : "not scheduled"}${d.replace_id ? " · replaces a post" : ""}</div>
-        ${d.result && d.status === "failed" ? `<div style="color:#ffb3bf">${esc(d.result)}</div>` : ""}
-        <div class="edit hidden" style="margin-top:8px">
+        <div>${esc(d.kind)}${d.files.length > 1 ? ` · ${d.files.length} items` : ""} · ${d.scheduled_at && d.status === "scheduled" ? esc(fmtWhen(d.scheduled_at)) : "not scheduled"}${d.replace_id ? " · replaces a post" : ""}</div>
+        ${d.result && d.status === "failed" ? `<div style="color:var(--danger)">${esc(d.result)}</div>` : ""}
+        <div class="edit hidden" style="margin-top:var(--s2)">
+          ${isImg ? "" : `<video src="${src}" controls playsinline preload="none" style="width:160px;aspect-ratio:9/16;border-radius:var(--radius-md);background:#000;margin-bottom:var(--s1)"></video>`}
           <textarea class="eCap" maxlength="2200" style="min-height:110px">${esc(d.caption || "")}</textarea>
           <label>Time</label><input type="datetime-local" class="eWhen" value="${d.scheduled_at ? localInput(new Date(d.scheduled_at)) : ""}">
-          <div class="row" style="margin-top:8px">
+          <div class="row" style="margin-top:var(--s2)">
             <button class="small primary eSched">${d.status === "scheduled" ? "Save" : "Schedule"}</button>
             ${d.status === "scheduled" ? '<button class="small eUnsched">Unschedule</button>' : '<button class="small eSave">Save draft</button>'}
             <button class="small eNow">Post now</button><button class="small danger eDel">Delete</button>
           </div></div></div>
       <span class="pill ${d.status}">${d.status}</span></div>`;
-  }).join("") + (done.length ? `<details style="margin-top:10px"><summary>Recently published from here</summary>${done.map(d =>
+  }).join("") + (done.length ? `<details style="margin-top:var(--s2)"><summary>Recently published from here ${ic("chevron-down")}</summary>${done.map(d =>
     `<div class="item"><div class="grow"><div>${esc((d.caption || "").split("\n")[0].slice(0, 60) || "(no caption)")}</div><div>${esc(d.result || "")} ${d.permalink ? `<a href="${esc(d.permalink)}" target="_blank" rel="noopener">view</a>` : ""}</div></div></div>`).join("")}</details>` : "");
   $("draftList").querySelectorAll(".item[data-id]").forEach(el => {
     const id = el.dataset.id, q = s => el.querySelector(s);
@@ -707,15 +1073,16 @@ function renderDrafts(list) {
       if (status === "scheduled" && (!q(".eWhen").value || new Date(q(".eWhen").value) < new Date())) { alert("Pick a time in the future."); return; }
       busy(btn, true); try { await api(`/api/drafts/${id}`, { json: body }); loaders.plan(); } catch (e) { alert(e.message); busy(btn, false); }
     };
-    q(".eSched").onclick = e => save("scheduled", e.target);
-    if (q(".eUnsched")) q(".eUnsched").onclick = e => save("draft", e.target);
-    if (q(".eSave")) q(".eSave").onclick = e => save("draft", e.target);
+    q(".eSched").onclick = e => save("scheduled", e.currentTarget);
+    if (q(".eUnsched")) q(".eUnsched").onclick = e => save("draft", e.currentTarget);
+    if (q(".eSave")) q(".eSave").onclick = e => save("draft", e.currentTarget);
     q(".eNow").onclick = async e => {
+      const btn = e.currentTarget;
       if (!confirm("Post this to Instagram right now?")) return;
       await api(`/api/drafts/${id}`, { json: { caption: q(".eCap").value } }).catch(() => {});
-      busy(e.target, true, "Posting…");
+      busy(btn, true, "Posting");
       try { const r = await api(`/api/drafts/${id}/publish`, { method: "POST" }); if (!r.ok) alert("Not posted: " + r.error); S.posts = null; loaders.plan(); }
-      catch (err) { alert(err.message); busy(e.target, false); }
+      catch (err) { alert(err.message); busy(btn, false); }
     };
     q(".eDel").onclick = async () => { if (!confirm("Delete this draft? (Nothing on Instagram is touched.)")) return; await api(`/api/drafts/${id}`, { method: "DELETE" }); loaders.plan(); };
   });
@@ -728,12 +1095,21 @@ $("statsRefresh").onclick = async () => {
   try { renderStats(await api("/api/stats/refresh", { method: "POST" })); } catch (e) { alert(e.message); }
   busy($("statsRefresh"), false);
 };
+function countUp(el) {
+  const target = el.textContent, m = target.match(/^([\d.]+)(.*)$/);
+  if (!m || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const end = parseFloat(m[1]), dec = (m[1].split(".")[1] || "").length, t0 = performance.now();
+  const tick = t => { const p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (end * e).toFixed(dec) + m[2]; if (p < 1) requestAnimationFrame(tick); else el.textContent = target; };
+  requestAnimationFrame(tick);
+}
 function renderStats(s) {
-  $("statsWhen").textContent = s.last_collect ? "Updated " + fmtWhen(s.last_collect) + " · refreshes automatically every 6 hours" : "No data yet. Press Refresh.";
+  $("statsWhen").textContent = s.last_collect ? "Updated " + fmtWhen(s.last_collect) + ". Refreshes automatically every 6 hours." : "No data yet. Press Refresh.";
   $("statTiles").innerHTML = [
-    ["Followers", num(s.followers_now)], ["Posts (30 days)", num(s.posts_30d)],
-    ["Avg reach / post (30d)", num(s.avg_reach_30d)], ["Interaction rate (30d)", pct(s.avg_rate_30d)],
+    ["Followers", num(s.followers_now)], ["Posts, 30 days", num(s.posts_30d)],
+    ["Avg reach per post", num(s.avg_reach_30d)], ["Interaction rate", pct(s.avg_rate_30d)],
   ].map(([k, v]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("statTiles").querySelectorAll(".v").forEach(countUp);
   const a = s.account_30d || {}, bits = [];
   if (a.views) bits.push(`${num(a.views)} views`); if (a.reach) bits.push(`${num(a.reach)} accounts reached (sum of days)`);
   if (a.profile_views) bits.push(`${num(a.profile_views)} profile visits`); if (a.profile_links_taps || a.website_clicks) bits.push(`${num((a.profile_links_taps || 0) + (a.website_clicks || 0))} link taps`);
@@ -742,31 +1118,34 @@ function renderStats(s) {
   $("fmtTable").innerHTML = '<tr><th>Format</th><th class="n">Posts</th><th class="n">Avg reach</th><th class="n">Avg interactions</th></tr>' +
     (s.by_format.map(f => `<tr><td>${esc(f.format)}</td><td class="n">${f.count}</td><td class="n">${num(f.avg_reach)}</td><td class="n">${num(f.avg_engagement)}</td></tr>`).join("") || '<tr><td colspan="4" class="hint">No data yet</td></tr>');
   barChart($("wdChart"), s.by_weekday.map(w => ({ label: w.day, v: w.avg_engagement, n: w.count })));
-  $("slotTable").innerHTML = '<tr><th>Posted in the…</th><th class="n">Posts</th><th class="n">Avg interactions</th></tr>' +
+  $("slotTable").innerHTML = '<tr><th>Posted in the</th><th class="n">Posts</th><th class="n">Avg interactions</th></tr>' +
     s.by_slot.map(x => `<tr><td>${esc(x.slot)}</td><td class="n">${x.count}</td><td class="n">${num(x.avg_engagement)}</td></tr>`).join("");
-  $("topPosts").innerHTML = s.top_posts.map(p => `<a class="pitem" href="${esc(p.permalink)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">
-    <img src="${esc(p.thumb || "")}" alt="" loading="lazy"><div class="grow"><div class="cap">${esc((p.caption || "(no caption)").split("\n")[0])}</div>
+  $("topPosts").innerHTML = s.top_posts.map((p, i) => `<a class="pitem" href="${esc(p.permalink)}" target="_blank" rel="noopener">
+    <span class="rank">${i + 1}</span><img src="${esc(p.thumb || "")}" alt="" loading="lazy"><div class="grow"><div class="cap">${esc((p.caption || "(no caption)").split("\n")[0])}</div>
     <div class="meta">${esc(p.format)} · ${esc(p.local_time)}<br>${num(p.reach)} reached · ${num(p.views)} views · ${num(p.engagement)} interactions</div></div></a>`).join("") || '<p class="hint">No posts yet.</p>';
 }
 const W = 360, H = 190, PAD = { l: 34, r: 10, t: 16, b: 24 };
+const GRID = "#E8E8E8", INK = "#999999";
 function tipFor(box) { let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; box.appendChild(t); } return t; }
 function edge(tip, left, width) { tip.style.left = left + "px"; tip.style.transform = left > width * .7 ? "translate(-100%,-110%)" : left < width * .3 ? "translate(0,-110%)" : ""; }
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 1.1) * p; }
 function lineChart(box, pts) {
-  if (pts.length < 2) { box.innerHTML = `<p class="hint">${pts.length ? `${num(pts[0].v)} followers today. ` : ""}The tool saves your follower count every day, so this chart fills in over time.</p>`; return; }
+  if (pts.length < 2) { box.innerHTML = `<p class="hint" style="margin:0">${pts.length ? `${num(pts[0].v)} followers today. ` : ""}The tool saves your follower count every day, so this chart fills in over time.</p>`; return; }
   const vals = pts.map(p => p.v), lo = Math.min(...vals), hi = Math.max(...vals);
   const min = Math.max(0, Math.floor(lo - (hi - lo) * .15 - 1)), max = Math.ceil(hi + (hi - lo) * .15 + 1);
   const x = i => PAD.l + i * (W - PAD.l - PAD.r) / (pts.length - 1), y = v => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b);
   const ticks = [min, Math.round((min + max) / 2), max];
   const every = Math.ceil(pts.length / 6);
+  const poly = pts.map((p, i) => x(i) + "," + y(p.v)).join(" ");
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Followers over time">
-    ${ticks.map(t => `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}" stroke="#342e40" stroke-width="1"/><text x="${PAD.l - 6}" y="${y(t) + 4}" fill="#a49cb2" font-size="11" text-anchor="end">${t}</text>`).join("")}
-    ${pts.map((p, i) => i % every === 0 || i === pts.length - 1 ? `<text x="${x(i)}" y="${H - 8}" fill="#a49cb2" font-size="11" text-anchor="middle">${esc(p.label)}</text>` : "").join("")}
-    <polyline fill="none" stroke="#ff7a59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => x(i) + "," + y(p.v)).join(" ")}"/>
-    <circle cx="${x(pts.length - 1)}" cy="${y(vals.at(-1))}" r="4" fill="#ff7a59" stroke="#211d29" stroke-width="2"/>
-    <text x="${x(pts.length - 1) - 8}" y="${y(vals.at(-1)) - 10}" fill="#f2eef7" font-size="12" text-anchor="end">${vals.at(-1)}</text>
-    <line class="xh" x1="0" x2="0" y1="${PAD.t}" y2="${H - PAD.b}" stroke="#a49cb2" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
-    <circle class="hd" r="5" fill="#ff7a59" stroke="#211d29" stroke-width="2" visibility="hidden"/>
+    ${ticks.map(t => `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}" stroke="${GRID}" stroke-width="1"/><text x="${PAD.l - 6}" y="${y(t) + 4}" fill="${INK}" font-size="11" text-anchor="end">${t}</text>`).join("")}
+    ${pts.map((p, i) => i % every === 0 || i === pts.length - 1 ? `<text x="${x(i)}" y="${H - 8}" fill="${INK}" font-size="11" text-anchor="middle">${esc(p.label)}</text>` : "").join("")}
+    <polygon fill="var(--chart-area)" points="${x(0)},${H - PAD.b} ${poly} ${x(pts.length - 1)},${H - PAD.b}"/>
+    <polyline fill="none" stroke="var(--chart-bar)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>
+    <circle cx="${x(pts.length - 1)}" cy="${y(vals.at(-1))}" r="4.5" fill="var(--chart-bar)" stroke="#fff" stroke-width="2"/>
+    <text x="${x(pts.length - 1) - 8}" y="${y(vals.at(-1)) - 10}" fill="#111" font-size="12" font-weight="600" text-anchor="end">${vals.at(-1)}</text>
+    <line class="xh" x1="0" x2="0" y1="${PAD.t}" y2="${H - PAD.b}" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle class="hd" r="5" fill="var(--chart-bar)" stroke="#fff" stroke-width="2" visibility="hidden"/>
     <rect x="${PAD.l}" y="0" width="${W - PAD.l - PAD.r}" height="${H}" fill="transparent" class="hit"/></svg>`;
   const svg = box.querySelector("svg"), tip = tipFor(box), xh = svg.querySelector(".xh"), hd = svg.querySelector(".hd");
   const move = e => {
@@ -786,13 +1165,13 @@ function barChart(box, bars) {
   const bw = (W - PAD.l - PAD.r) / bars.length, y = v => PAD.t + (1 - v / max) * (H - PAD.t - PAD.b), base = H - PAD.b;
   const best = bars.reduce((a, b) => (b.v || 0) > (a.v || 0) ? b : a);
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average interactions by weekday posted">
-    ${[0, max / 2, max].map(t => `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}" stroke="#342e40"/><text x="${PAD.l - 6}" y="${y(t) + 4}" fill="#a49cb2" font-size="11" text-anchor="end">${num(t)}</text>`).join("")}
+    ${[0, max / 2, max].map(t => `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}" stroke="${GRID}"/><text x="${PAD.l - 6}" y="${y(t) + 4}" fill="${INK}" font-size="11" text-anchor="end">${num(t)}</text>`).join("")}
     ${bars.map((b, i) => { const bx = PAD.l + i * bw + bw * .2, w = bw * .6, v = b.v || 0, top = y(v), h = base - top;
       const r = Math.min(4, h / 2, w / 2);
       const path = v ? `M${bx},${base} V${top + r} Q${bx},${top} ${bx + r},${top} H${bx + w - r} Q${bx + w},${top} ${bx + w},${top + r} V${base} Z` : "";
-      return `<g class="bar" data-i="${i}">${path ? `<path d="${path}" fill="#ff7a59" opacity="${b === best ? 1 : .55}"/>` : ""}
-        <text x="${bx + w / 2}" y="${base + 18}" fill="#a49cb2" font-size="11" text-anchor="middle">${b.label}</text>
-        ${b === best && v ? `<text x="${bx + w / 2}" y="${top - 6}" fill="#f2eef7" font-size="11" text-anchor="middle">${num(v)}</text>` : ""}
+      return `<g class="bar" data-i="${i}">${path ? `<path d="${path}" fill="var(--chart-bar)" opacity="${b === best ? 1 : .5}"/>` : ""}
+        <text x="${bx + w / 2}" y="${base + 18}" fill="${INK}" font-size="11" text-anchor="middle">${b.label}</text>
+        ${b === best && v ? `<text x="${bx + w / 2}" y="${top - 6}" fill="#111" font-size="11" font-weight="600" text-anchor="middle">${num(v)}</text>` : ""}
         <rect x="${PAD.l + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/></g>`; }).join("")}
   </svg>`;
   const svg = box.querySelector("svg"), tip = tipFor(box);
@@ -807,24 +1186,24 @@ function barChart(box, bars) {
 
 // ================================================================ IDEAS
 loaders.ideas = async () => {
-  try { const r = await api("/api/tips"); $("tips").innerHTML = r.tips.map(t => `<li><span>${t.icon}</span><span>${esc(t.text)}</span></li>`).join("") || '<li class="hint">No tips right now. Nice work!</li>'; }
-  catch (e) { $("tips").innerHTML = `<li class="hint">${esc(e.message)}</li>`; }
+  try { const r = await api("/api/tips"); $("tips").innerHTML = r.tips.map((t, i) => `<li><span class="ibox ${["green", "yellow", "orange"][i % 3]}">${ic(/^[a-z-]+$/.test(t.icon) ? t.icon : "lightbulb")}</span><span>${esc(t.text)}</span></li>`).join("") || '<li>No tips right now. Nice work!</li>'; }
+  catch (e) { $("tips").innerHTML = `<li>${esc(e.message)}</li>`; }
 };
 $("ideaGo").onclick = async () => {
-  if (!S.status.ai_enabled) { alert("Add ANTHROPIC_API_KEY to the container settings to use AI (see README)."); return; }
+  if (!needAI()) return;
   const fd = new FormData(); fd.append("focus", $("ideaFocus").value);
-  busy($("ideaGo"), true, "Claude is thinking… (~20s)"); $("ideaOut").innerHTML = "";
+  busy($("ideaGo"), true, "Claude is thinking (about 20s)"); $("ideaOut").innerHTML = "";
   try {
     const r = await api("/api/ai/ideas", { method: "POST", body: fd });
-    let h = r.advice?.length ? `<h3>Advice</h3><ul class="tips">${r.advice.map(a => `<li><span>👉</span><span>${esc(a)}</span></li>`).join("")}</ul>` : "";
-    h += (r.ideas || []).map((i, n) => `<div class="idea"><div class="row" style="justify-content:space-between"><h4>${esc(i.title)}</h4><span class="pill">${esc(i.format)}${i.when ? " · " + esc(i.when) : ""}</span></div>
-      ${i.how ? `<div style="font-size:14px">${esc(i.how)}</div>` : ""}<div class="why">${esc(i.why || "")}</div>
-      ${i.caption ? `<div class="opt"><p>${esc(i.caption)}</p></div>` : ""}<button class="small primary" data-n="${n}" style="margin-top:8px">Use this idea</button></div>`).join("");
-    $("ideaOut").innerHTML = h;
+    let h = r.advice?.length ? `<section class="card"><h2><span class="ibox green">${ic("circle-check")}</span>Advice</h2><ul class="tips">${r.advice.map(a => `<li>${ic("arrow-right", "i16")}<span>${esc(a)}</span></li>`).join("")}</ul></section>` : "";
+    h += (r.ideas || []).map((i, n) => `<div class="idea"><div class="row between" style="align-items:flex-start"><h4 class="grow">${esc(i.title)}</h4><span class="pill">${esc(i.format)}${i.when ? " · " + esc(i.when) : ""}</span></div>
+      ${i.how ? `<div style="font-size:15px;color:var(--text-secondary);margin-top:6px">${esc(i.how)}</div>` : ""}<div class="why">${esc(i.why || "")}</div>
+      ${i.caption ? `<div class="opt"><p style="margin:0">${esc(i.caption)}</p></div>` : ""}<button class="small primary" data-n="${n}" style="margin-top:var(--s2)">Use this idea ${ic("arrow-right", "i16")}</button></div>`).join("");
+    $("ideaOut").innerHTML = h; reveal($("ideaOut"));
     $("ideaOut").querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
       const i = r.ideas[+b.dataset.n];
       const k = /reel|video/i.test(i.format) ? "reel" : /carousel/i.test(i.format) ? "carousel" : "image";
-      go("create"); setKind(k); $("cCaption").value = i.caption || ""; cCount();
+      go("create"); setMode("post"); setKind(k); $("cCaption").value = i.caption || ""; cCount();
       $("aiAbout").value = i.title || "";
     });
   } catch (e) { $("ideaOut").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
@@ -840,16 +1219,17 @@ loaders.settings = async () => {
   renderList("hashList", s.hashtag_sets, h => [h.name, h.text], "hashtag_sets");
   renderList("tplList", s.templates, t => [t.name, t.text], "templates");
   $("connInfo").innerHTML = `Connected as <b>@${esc(S.status.username)}</b> via the Facebook Page “${esc(S.status.page_name)}”.<br>
-    Public link: ${esc(S.status.public_base_url || "not set")}<br>AI: ${S.status.ai_enabled ? "on (" + esc(S.status.ai_model) + ")" : "off: add ANTHROPIC_API_KEY to the container"}`;
+    Public link: ${esc(S.status.public_base_url || "not set")}<br>AI: ${S.status.ai_enabled ? "on (" + esc(S.status.ai_model) + ")" : "off, add ANTHROPIC_API_KEY to the container"}<br>
+    Video maker: ${S.status.video_enabled ? "ready" : "needs ffmpeg, rebuild the container"}`;
 };
 function renderList(el, items, fn, key) {
-  $(el).innerHTML = items.map((it, i) => { const [a, b] = fn(it); return `<div class="item"><div class="grow"><div>${esc(a)}</div><div>${esc(b)}</div></div><button class="small danger" data-i="${i}" aria-label="Remove">✕</button></div>`; }).join("") || '<p class="hint">None yet.</p>';
+  $(el).innerHTML = items.map((it, i) => { const [a, b] = fn(it); return `<div class="item"><div class="grow"><div>${esc(a)}</div><div>${esc(b)}</div></div><button class="icon plain danger" data-i="${i}" aria-label="Remove">${ic("trash-2")}</button></div>`; }).join("") || '<p class="hint" style="margin:0">None yet.</p>';
   $(el).querySelectorAll("button").forEach(b => b.onclick = async () => { S.settings[key].splice(+b.dataset.i, 1); await saveSettings({ [key]: S.settings[key] }); loaders.settings(); });
 }
 async function saveSettings(part) { S.settings = await api("/api/settings", { json: part }); }
 $("sSaveProfile").onclick = async () => {
   await saveSettings({ profile: { about: $("sAbout").value, audience: $("sAudience").value, voice: $("sVoice").value, language: $("sLang").value, faceless: $("sFaceless").checked } });
-  $("sSaved").textContent = "Saved ✓"; setTimeout(() => $("sSaved").textContent = "", 2000);
+  $("sSaved").textContent = "Saved"; setTimeout(() => $("sSaved").textContent = "", 2000);
 };
 function addItem(key, obj, clear) { return async () => {
   if (Object.values(obj()).some(v => v === null)) return;
@@ -859,7 +1239,7 @@ $("conAdd").onclick = addItem("conventions", () => ($("conName").value && $("con
 $("hashAdd").onclick = addItem("hashtag_sets", () => ($("hashName").value && $("hashText").value) ? { name: $("hashName").value, text: $("hashText").value } : (alert("Add a name and hashtags."), { x: null }), ["hashName", "hashText"]);
 $("tplAdd").onclick = addItem("templates", () => ($("tplName").value && $("tplText").value) ? { name: $("tplName").value, text: $("tplText").value } : (alert("Add a name and text."), { x: null }), ["tplName", "tplText"]);
 $("testBtn").onclick = async () => {
-  show($("testMsg"), "info", "Testing…");
+  show($("testMsg"), "info", "Testing");
   try { const r = await api("/api/selftest"); show($("testMsg"), r.ok ? "ok" : "bad", esc(r.message)); } catch (e) { show($("testMsg"), "bad", esc(e.message)); }
 };
 $("disconnectBtn").onclick = async () => {

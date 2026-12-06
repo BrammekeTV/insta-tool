@@ -127,6 +127,27 @@ async def captions(about: str, tone: str, kind: str, image: Path | None, hashtag
     return await _ask(SYSTEM, content, 1500)
 
 
+VIDEO_STYLES = {
+    "showcase": "a product showcase: a short title card, then one short line per photo/clip, then an end card",
+    "announcement": "a convention announcement: a title and a details line that stay on screen, then an end card",
+    "countdown": "a countdown to their next convention: a big number, a short title like 'days to go', a details line, one short line per photo/clip, then an end card",
+    "process": "a making-of / process video: one short step label per photo/clip (2-4 words), then an end card showing the result",
+}
+
+
+async def video_text(style: str, about: str, count: int) -> dict:
+    prompt = (f"{_profile_text()}\n\nWrite the on-screen text for a vertical Instagram Reel. It is "
+              f"{VIDEO_STYLES.get(style, VIDEO_STYLES['showcase'])}. There are {count} photos/clips.\n"
+              f"What the video is about: {about or 'their products and next convention'}\n\n"
+              "Rules: text is read in about 2 seconds per screen, so keep every line short (title max 6 words, "
+              "details max 10 words, per-item lines max 6 words). No hashtags, no emoji. If a convention is "
+              "relevant, use its real name, dates and booth from above. Also write a caption for the post "
+              "(hook first line, 1-3 short lines, light call to action, no hashtags).\n"
+              'JSON shape: {"big": "number for countdown or empty", "title": "...", "subtitle": "...", '
+              f'"end_text": "...", "items": [exactly {count} strings], "caption": "..."}}')
+    return await _ask(SYSTEM, [{"type": "text", "text": prompt}], 1200)
+
+
 async def ideas(focus: str) -> dict:
     prompt = (f"{_profile_text()}\n\nTheir Instagram stats (small account, treat patterns as hints, not proof):\n"
               f"{_stats_text()}\n\nFocus requested: {focus or 'general growth and convention promotion'}\n\n"

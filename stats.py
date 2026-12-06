@@ -198,16 +198,16 @@ def tips() -> list[dict]:
     if posts and posts[0]["timestamp"]:
         days = (now - parse_ts(posts[0]["timestamp"]).astimezone(TZ)).days
         if days >= 7:
-            out.append({"icon": "⏰", "text": f"It's been {days} days since your last post. "
+            out.append({"icon": "clock", "text": f"It's been {days} days since your last post. "
                         "Posting regularly (2-4 times a week) helps Instagram show you to more people."})
     elif not posts:
-        out.append({"icon": "📸", "text": "No post stats yet. Press Refresh on the Stats tab after connecting."})
+        out.append({"icon": "camera", "text": "No post stats yet. Press Refresh on the Stats tab after connecting."})
 
     upcoming = rows("SELECT scheduled_at FROM drafts WHERE status='scheduled' AND scheduled_at >= ?",
                     datetime.now(timezone.utc).isoformat()[:19])
     week = [u for u in upcoming if u["scheduled_at"] <= (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()[:19]]
     if posts and not week:
-        out.append({"icon": "🗓️", "text": "Nothing scheduled for the next 7 days. "
+        out.append({"icon": "calendar-x", "text": "Nothing scheduled for the next 7 days. "
                     "Batch-write 2-3 posts in one sitting and schedule them."})
 
     fmts = [f for f in s["by_format"] if f["count"] >= 2 and f["avg_reach"]]
@@ -215,12 +215,12 @@ def tips() -> list[dict]:
         best = max(fmts, key=lambda f: f["avg_reach"])
         worst = min(fmts, key=lambda f: f["avg_reach"])
         if worst["avg_reach"] and best["avg_reach"] / worst["avg_reach"] >= 1.3:
-            out.append({"icon": "📈", "text": f"Your {best['format']}s reach about "
+            out.append({"icon": "trending-up", "text": f"Your {best['format']}s reach about "
                         f"{best['avg_reach'] / worst['avg_reach']:.1f}× more people than your "
                         f"{worst['format']}s. Lean into {best['format']}s."})
     elif posts and not any(p["format"] == "Reel" for p in posts):
         faceless = settings["profile"].get("faceless", True)
-        out.append({"icon": "🎬", "text": "You haven't posted a Reel yet. Reels are Instagram's main way "
+        out.append({"icon": "clapperboard", "text": "You haven't posted a Reel yet. Reels are Instagram's main way "
                     "to reach non-followers" + (
                         ", and they don't need your face: a hands-only process clip, a table-setup "
                         "timelapse, or product close-ups with text on screen all work."
@@ -229,7 +229,7 @@ def tips() -> list[dict]:
     wd = [w for w in s["by_weekday"] if w["count"] >= 2 and w["avg_engagement"] is not None]
     if len(wd) >= 3:
         best = max(wd, key=lambda w: w["avg_engagement"])
-        out.append({"icon": "📅", "text": f"Your posts on {best['day']} get the most interaction so far "
+        out.append({"icon": "calendar-check", "text": f"Your posts on {best['day']} get the most interaction so far "
                     f"(based on {best['count']} posts). Try scheduling key posts then."})
 
     for c in settings["conventions"]:
@@ -241,23 +241,23 @@ def tips() -> list[dict]:
         d = (start - now.date()).days
         if 0 < d <= 30:
             before = [u for u in upcoming if u["scheduled_at"][:10] < c["start"]]
-            out.append({"icon": "🎪", "text": f"{c['name']} is in {d} days. " + (
+            out.append({"icon": "tent", "text": f"{c['name']} is in {d} days. " + (
                 "Plan an announcement, a sneak peek of new items and your booth info." if not before else
                 f"You have {len(before)} post(s) scheduled before it. Add a 'see you tomorrow' post the day before.")})
         elif 0 <= (now.date() - end).days <= 4:
-            out.append({"icon": "🙏", "text": f"{c['name']} just ended. A thank-you/recap post with photos "
+            out.append({"icon": "heart-handshake", "text": f"{c['name']} just ended. A thank-you/recap post with photos "
                         "from your table usually does well, and tag the convention."})
 
     if s["top_posts"] and s["top_posts"][0]["reach"]:
         t = s["top_posts"][0]
         cap = (t["caption"] or "").split("\n")[0][:60]
-        out.append({"icon": "⭐", "text": f"Your best recent post ({t['format']}, {t['reach']} reached): "
+        out.append({"icon": "star", "text": f"Your best recent post ({t['format']}, {t['reach']} reached): "
                     f"“{cap}”. Something similar could work again."})
 
     if not settings["profile"].get("about"):
-        out.append({"icon": "✍️", "text": "Fill in 'About your business' in Settings so AI suggestions "
+        out.append({"icon": "pen-line", "text": "Fill in 'About your business' in Settings so AI suggestions "
                     "match what you make and how you talk."})
     if (s["followers_now"] or 0) < 100:
-        out.append({"icon": "🌱", "text": "Under 100 followers Instagram hides some stats (like when "
+        out.append({"icon": "sprout", "text": "Under 100 followers Instagram hides some stats (like when "
                     "followers are online), so best-time tips here come from your own posts' results."})
     return out

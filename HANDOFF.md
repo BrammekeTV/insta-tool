@@ -1,5 +1,10 @@
 # IG Studio: handoff from previous session
 
+> **Update 2026-12-06:** since this handoff, the video maker (`video.py`, Create → Video maker) and a full
+> redesign of `static/index.html` (light theme, green accent, Playfair/Inter, Lucide icons) were added, and
+> settings moved to `.env` (see `.env.example` and `UNRAID.md`). The source listing below is the older version;
+> the files in the repo are current.
+
 Paste this whole file into a new coding session. It holds everything needed to continue: the goal,
 decisions, API facts, how the code is laid out, what was tested, what's still open, and the
 **complete source code** at the end.

@@ -27,6 +27,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 import ai
 import stats
+import video
 from insta import (IMAGE_EXT, PUBLIC_BASE_URL, VIDEO_EXT, GraphError, delete_media, graph,
                    list_media, publish)
 from store import (DRAFTS_DIR, MEDIA_DIR, get_settings, load_config, one, rows, run,
@@ -212,7 +213,8 @@ def status():
     return {"connected": bool(cfg.get("page_token")), "username": cfg.get("username"),
             "page_name": cfg.get("page_name"), "current_schedule_id": cfg.get("current_schedule_id"),
             "public_base_url": PUBLIC_BASE_URL, "ai_enabled": ai.enabled(),
-            "ai_model": ai.ANTHROPIC_MODEL, "last_collect": cfg.get("last_collect")}
+            "ai_model": ai.ANTHROPIC_MODEL, "last_collect": cfg.get("last_collect"),
+            "video_enabled": video.available()}
 
 
 @app.post("/api/setup", dependencies=A)
@@ -414,6 +416,89 @@ def calendar():
     return {"items": sorted(items, key=lambda i: i["when"] or ""), "conventions": cons}
 
 
+# ---------------------------------------------------------------- video maker
+JOBS: dict[str, dict] = {}
+RENDER_LOCK = asyncio.Lock()   # one render at a time, so the server stays responsive
+
+
+async def _render_job(jid: str, src: Path, items: list[dict], opts: dict, music: Path | None, caption: str):
+    job = JOBS[jid]
+    try:
+        async with RENDER_LOCK:
+            job["status"] = "rendering"
+            did = uuid.uuid4().hex
+            (DRAFTS_DIR / did).mkdir(parents=True, exist_ok=True)
+            accent = opts.pop("accent")
+            segs = await asyncio.to_thread(video.plan, opts.pop("style"), items, **opts)
+
+            def prog(f):
+                job["progress"] = round(f, 2)
+            info = await asyncio.to_thread(video.render, segs, DRAFTS_DIR / did / "00.mp4", accent, music, prog)
+        run("INSERT INTO drafts(id,kind,caption,files,tags,fit,replace_id,scheduled_at,status) VALUES (?,?,?,?,?,?,?,?,?)",
+            did, "reel", caption, json.dumps(["00.mp4"]), "[]", "pad-white", None, None, "draft")
+        job.update(status="done", progress=1.0, draft_id=did, **info)
+        log.info("video %s rendered into draft %s (%ss)", jid, did, info["seconds"])
+    except Exception as e:  # report any failure to the user instead of hanging
+        if "did" in locals():
+            shutil.rmtree(DRAFTS_DIR / did, ignore_errors=True)
+        job.update(status="failed", error=str(e) if isinstance(e, video.VideoError) else f"Rendering failed: {e}")
+        log.warning("video %s failed: %s", jid, e)
+    finally:
+        shutil.rmtree(src, ignore_errors=True)
+
+
+@app.post("/api/video", dependencies=A)
+async def make_video(files: list[UploadFile] = File(...), style: str = Form("showcase"),
+                     texts: str = Form("[]"), title: str = Form(""), subtitle: str = Form(""),
+                     end_text: str = Form(""), big: str = Form(""), seconds: float = Form(2.5),
+                     clip_seconds: float = Form(4.0), speed: float = Form(2.0),
+                     accent: str = Form("#5EA832"), caption: str = Form(""),
+                     music: UploadFile | None = File(None)):
+    """Render photos/clips into a vertical Reel in the background. Poll /api/video/{job}."""
+    if not video.available():
+        raise HTTPException(400, "The video maker needs ffmpeg. Rebuild the container with the latest Dockerfile.")
+    if style not in video.STYLES:
+        raise HTTPException(400, "Unknown video style.")
+    if len(files) > video.MAX_ITEMS:
+        raise HTTPException(400, f"Use at most {video.MAX_ITEMS} photos or clips.")
+    if len(caption) > 2200:
+        raise HTTPException(400, "Caption is longer than Instagram's 2,200 character limit.")
+    try:
+        text_list = [str(t)[:200] for t in json.loads(texts or "[]")]
+    except (ValueError, TypeError):
+        raise HTTPException(400, "Texts were not in the expected format.")
+    jid = uuid.uuid4().hex
+    src = DRAFTS_DIR / f"vid-{jid}"
+    names = await save_uploads(files, src)
+    items = [{"path": src / n, "video": Path(n).suffix in VIDEO_EXT,
+              "text": text_list[i] if i < len(text_list) else ""} for i, n in enumerate(names)]
+    mpath = None
+    if music is not None and music.filename:
+        ext = Path(music.filename).suffix.lower()
+        if ext not in video.AUDIO_EXT:
+            shutil.rmtree(src, ignore_errors=True)
+            raise HTTPException(400, "Music must be an MP3, M4A, AAC, WAV or OGG file.")
+        mpath = src / f"music{ext}"
+        with open(mpath, "wb") as fh:
+            shutil.copyfileobj(music.file, fh)
+    opts = {"style": style, "title": title[:200], "subtitle": subtitle[:300], "end_text": end_text[:200],
+            "big": big[:12], "seconds": min(8.0, max(1.0, seconds)), "accent": accent,
+            "clip_seconds": min(30.0, max(1.0, clip_seconds)), "speed": min(8.0, max(1.0, speed))}
+    for old in list(JOBS)[:-30]:   # keep memory small
+        if JOBS[old]["status"] in ("done", "failed"):
+            JOBS.pop(old, None)
+    JOBS[jid] = {"id": jid, "status": "queued", "progress": 0.0}
+    asyncio.create_task(_render_job(jid, src, items, opts, mpath, caption))
+    return JOBS[jid]
+
+
+@app.get("/api/video/{jid}", dependencies=A)
+def video_job(jid: str):
+    if jid not in JOBS:
+        raise HTTPException(404, "Unknown render job. The server may have restarted; try again.")
+    return JOBS[jid]
+
+
 # ---------------------------------------------------------------- stats + tips
 @app.get("/api/stats", dependencies=A)
 def get_stats():
@@ -448,6 +533,14 @@ async def ai_caption(about: str = Form(""), tone: str = Form(""), kind: str = Fo
     finally:
         if tmp:
             tmp.unlink(missing_ok=True)
+
+
+@app.post("/api/ai/video", dependencies=A)
+async def ai_video(style: str = Form("showcase"), about: str = Form(""), count: int = Form(3)):
+    try:
+        return await ai.video_text(style, about, max(0, min(count, video.MAX_ITEMS)))
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
 
 
 @app.post("/api/ai/ideas", dependencies=A)
