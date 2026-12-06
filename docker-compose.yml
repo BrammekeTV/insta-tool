@@ -1,13 +1,15 @@
 services:
   ig-studio:
-    build: .
-    image: ig-studio:latest
+    # Ready-made image, built automatically by GitHub on every update.
+    image: ghcr.io/brammeketv/insta-tool:latest
+    # To build it yourself from this folder instead, remove the line above and uncomment this one:
+    # build: .
     container_name: ig-studio
     restart: unless-stopped
     ports:
       - "8085:8080"
     # Your password and keys live in .env (copy .env.example to .env and fill it in),
-    # so updating the code never overwrites them.
+    # so updating never overwrites them.
     env_file: .env
     volumes:
       - /mnt/user/appdata/ig-studio/data:/data

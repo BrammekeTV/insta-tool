@@ -24,24 +24,20 @@ It uses Instagram's official API, so there's no risk of your account being flagg
 
 ### Step 1: Put the files on Unraid and start the container
 
-**[UNRAID.md](UNRAID.md) walks through this step by step**, including updating, backups and troubleshooting. In short:
+**[UNRAID.md](UNRAID.md) walks through this step by step**, including updating, backups, port forwarding and troubleshooting.
 
-1. Copy this folder to your server, for example to `/mnt/user/appdata/ig-studio/src`.
-2. Copy `.env.example` to `.env` and fill in:
+GitHub builds a ready-made image on every change: `ghcr.io/brammeketv/insta-tool:latest`. In short:
+
+1. On Unraid: **Docker → Add Container**, Repository `ghcr.io/brammeketv/insta-tool:latest`, port `8085` → `8080`,
+   path `/mnt/user/appdata/ig-studio/data` → `/data`.
+2. Add the variables:
    - `APP_PASSWORD`: the password for logging in to the tool
    - `PUBLIC_BASE_URL`: your public address from step 2 (you can fill this in afterwards)
    - `ANTHROPIC_API_KEY`: your Claude API key (from console.anthropic.com)
-   - `TZ`: already set to `Europe/Amsterdam`
-3. Start it, using either option:
-   - **Compose Manager Plus plugin** (Apps): add a stack pointing at the folder, then press *Compose Up*.
-   - **Terminal** (`>_` icon in the Unraid web UI):
-     ```bash
-     cd /mnt/user/appdata/ig-studio/src
-     docker compose up -d --build
-     ```
-4. Open `http://YOUR-UNRAID-IP:8085` and log in with `admin` and your password.
+   - `TZ`: `Europe/Amsterdam`
+3. Open `http://YOUR-UNRAID-IP:8085` and log in with `admin` and your password.
 
-After changing `.env` or updating the files, run `docker compose up -d --build` again.
+Prefer Docker Compose? Use `docker-compose.yml` with a `.env` file made from `.env.example`.
 Your data (connection, drafts, stats) is kept in `/mnt/user/appdata/ig-studio/data`.
 
 ### Step 2: Give it a public https address
@@ -55,7 +51,7 @@ Instagram's servers download your images and videos from your server, so they ne
 4. Add a *Public hostname*, for example `ig.yourdomain.com`, pointing to `http://YOUR-UNRAID-IP:8085`.
 5. Set `PUBLIC_BASE_URL: "https://ig.yourdomain.com"` and restart the container.
 
-**B. A reverse proxy you already use** (Nginx Proxy Manager, SWAG, Traefik): add a host for port 8085 with SSL.
+**B. Port forwarding on your router** with Nginx Proxy Manager and a free DuckDNS address. See [UNRAID.md, option B](UNRAID.md#option-b-port-forwarding-on-your-router) for the steps. Never forward port 8085 directly: always put an https proxy in front.
 
 Only `/media/...` is open without a password. Files there are removed automatically after 3 days.
 To check it works: **Settings → Connection → Test public link**.
