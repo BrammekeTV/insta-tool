@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16131c">
+<title>IG Studio</title>
+<style>
+  :root {
+    --bg: #16131c; --card: #211d29; --line: #342e40; --text: #f2eef7; --muted: #a49cb2;
+    --accent: #ff7a59; --accent2: #ffb347; --ok: #5fd39a; --bad: #ff6b81; --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom)); }
+  header { padding: 18px 18px 2px; max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; text-align: right; }
+  main { max-width: 680px; margin: 0 auto; padding: 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin: 12px 0; }
+  .card h2 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
+  .card h3 { margin: 14px 0 6px; font-size: 15px; }
+  .step { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center;
+          background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1b1020; font-size: 13px; font-weight: 700; flex: none; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=password], input[type=date], input[type=datetime-local], textarea, select {
+    width: 100%; background: #17141e; color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px 12px; font: inherit; color-scheme: dark; }
+  textarea { min-height: 140px; resize: vertical; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: #2f2939; color: var(--text); }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1b1020; font-weight: 700; }
+  button.small { padding: 6px 10px; font-size: 14px; }
+  button.danger { background: rgba(255,107,129,.15); color: #ffb3bf; }
+  button.big { width: 100%; padding: 15px; font-size: 17px; margin-top: 4px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .post { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: #17141e; padding: 0; }
+  .post img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .post.sel { border-color: var(--accent); }
+  .badge { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.72); font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  .post.sel::after { content: "✓"; position: absolute; right: 5px; top: 3px; color: var(--accent); font-weight: 800; text-shadow: 0 0 4px #000; }
+  .sel-outline { outline: 2px solid var(--accent); }
+  .drop { border: 2px dashed var(--line); border-radius: var(--r); padding: 24px 14px; text-align: center; color: var(--muted); display: block; cursor: pointer; }
+  .stage { position: relative; display: none; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; }
+  .stage img { width: 100%; display: block; }
+  .dot { position: absolute; transform: translate(-50%, -100%); background: rgba(0,0,0,.82); color: #fff; font-size: 13px;
+         padding: 4px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+  .dot::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: rgba(0,0,0,.82); border-bottom: 0; }
+  .tagbox { display: none; margin-top: 10px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { background: #2f2939; border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  .chip button { padding: 2px 8px; border-radius: 999px; background: #3d3549; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; color: var(--text); }
+  .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+  .count { font-size: 12px; color: var(--muted); }
+  .msg { border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 15px; display: none; }
+  .msg.ok { background: rgba(95,211,154,.12); border: 1px solid var(--ok); display: block; }
+  .msg.bad { background: rgba(255,107,129,.12); border: 1px solid var(--bad); display: block; }
+  .msg.info { background: #2a2433; border: 1px solid var(--line); display: block; }
+  a { color: var(--accent2); }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .seg { display: flex; background: #17141e; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; background: transparent; padding: 8px; }
+  .seg button.on { background: #3a3246; font-weight: 600; }
+  .strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .strip .th { width: 84px; height: 84px; flex: none; border-radius: 8px; overflow: hidden; background: #17141e; display: grid; place-items: center; font-size: 26px; position: relative; }
+  .strip .th img { width: 100%; height: 100%; object-fit: cover; }
+  .strip .th span { position: absolute; left: 4px; top: 2px; font-size: 11px; background: rgba(0,0,0,.7); border-radius: 5px; padding: 0 5px; }
+  video.prev { width: 100%; border-radius: 10px; max-height: 60vh; background: #000; }
+  .opt { background: #17141e; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 8px; }
+  .opt .lbl { font-size: 12px; color: var(--accent2); text-transform: uppercase; letter-spacing: .05em; }
+  .opt p { margin: 4px 0 8px; white-space: pre-wrap; }
+  /* nav */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(22,19,28,.96); backdrop-filter: blur(8px);
+        border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav .in { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
+  nav button { background: none; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; color: var(--muted); }
+  nav button b { font-size: 20px; font-weight: 400; line-height: 1.2; filter: grayscale(1) opacity(.7); }
+  nav button.on { color: var(--text); }
+  nav button.on b { filter: none; }
+  /* stats */
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .tile { background: #17141e; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+  .tile .k { font-size: 13px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: #0f0d14; border: 1px solid var(--line); border-radius: 8px;
+         padding: 6px 9px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; }
+  .plist { display: flex; flex-direction: column; gap: 8px; }
+  .pitem { display: flex; gap: 10px; align-items: center; }
+  .pitem img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #17141e; flex: none; }
+  .pitem .meta { font-size: 13px; color: var(--muted); }
+  .pitem .cap { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* plan */
+  .day { margin-top: 14px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .ev { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ev img, .ev .ph { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #17141e; flex: none; display: grid; place-items: center; }
+  .pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #3a3246; white-space: nowrap; }
+  .pill.scheduled { background: rgba(255,179,71,.18); color: var(--accent2); }
+  .pill.posted, .pill.published { background: rgba(95,211,154,.15); color: var(--ok); }
+  .pill.failed { background: rgba(255,107,129,.15); color: #ffb3bf; }
+  .con { background: linear-gradient(135deg, rgba(255,122,89,.18), rgba(255,179,71,.12)); border: 1px solid rgba(255,179,71,.35);
+         border-radius: 10px; padding: 9px 12px; margin-top: 8px; font-size: 14px; }
+  .tips li { margin: 0 0 10px; list-style: none; display: flex; gap: 10px; }
+  .tips { padding: 0; margin: 0; }
+  .idea { background: #17141e; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .idea h4 { margin: 0 0 4px; font-size: 16px; }
+  .idea .why { font-size: 14px; color: var(--muted); margin: 4px 0; }
+  .item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .item .grow div:first-child { font-weight: 600; }
+  .item .grow div + div { font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: s 1s linear infinite; vertical-align: -2px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>IG Studio</h1>
+  <p id="who">Loading…</p>
+</header>
+<main>
+
+<!-- ======================= SETUP ======================= -->
+<section class="card hidden" id="setup">
+  <h2>Connect Instagram</h2>
+  <p class="hint">One-time setup. The README explains how to get these three values from Meta.</p>
+  <label>App ID</label><input type="text" id="appId" inputmode="numeric" autocomplete="off">
+  <label>App secret</label><input type="password" id="appSecret" autocomplete="off">
+  <label>Access token (from Graph API Explorer)</label><textarea id="userToken" style="min-height:90px"></textarea>
+  <div id="pagePick" class="hidden"><label>Which account?</label><select id="pageId"></select></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="connectBtn">Connect</button></div>
+  <div class="msg" id="setupMsg"></div>
+</section>
+
+<!-- ======================= SWAP ======================= -->
+<div class="tab hidden" id="tab-swap">
+  <section class="card">
+    <h2><span class="step">1</span>Old post to replace</h2>
+    <p class="hint">Tap the post to replace, for example your current convention schedule. It's deleted only after the new one is live.</p>
+    <div class="grid" id="swapPosts"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="swapNone">Don't replace anything, just post</button>
+      <button id="swapReload" aria-label="Reload posts">↻</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="step">2</span>New image</h2>
+    <label class="drop" id="swapDrop">📷 Tap to choose the new image
+      <input type="file" id="swapFile" accept="image/*" hidden></label>
+    <div class="stage" id="swapStage"><img id="swapPreview" alt="New image preview"></div>
+    <div class="tagbox" id="swapTagbox"><div class="row">
+      <input type="text" id="swapTagName" placeholder="@username" autocapitalize="off" autocorrect="off" class="grow">
+      <button class="primary" id="swapTagAdd">Tag</button><button id="swapTagCancel">✕</button></div></div>
+    <p class="hint hidden" id="swapTagHint" style="margin-top:10px">Tap the image where you want to tag someone.</p>
+    <div class="chips" id="swapChips"></div>
+    <div class="row hidden" id="swapChange" style="margin-top:10px"><button id="swapChangeBtn">Choose a different image</button></div>
+  </section>
+  <section class="card">
+    <h2><span class="step">3</span>Caption</h2>
+    <textarea id="swapCaption" maxlength="2200" placeholder="Write a caption…"></textarea>
+    <div class="row" style="justify-content:space-between; margin-top:6px">
+      <button id="swapUseOld" class="small" disabled>Use old caption</button>
+      <span class="count" id="swapCount">0 / 2200</span>
+    </div>
+    <label class="check"><input type="checkbox" id="swapDelete" checked>
+      <span>Delete the old post once the new one is live<br><span class="hint">Its likes and comments go with it.</span></span></label>
+    <label>If the image is too tall or wide for Instagram</label>
+    <select id="swapFit">
+      <option value="pad-white">Add white borders (keeps everything visible)</option>
+      <option value="pad-black">Add black borders</option>
+      <option value="crop">Crop the middle</option>
+    </select>
+    <button class="primary big" id="swapGo" disabled style="margin-top:14px">Replace post</button>
+    <div class="msg" id="swapResult"></div>
+  </section>
+</div>
+
+<!-- ======================= CREATE ======================= -->
+<div class="tab hidden" id="tab-create">
+  <section class="card">
+    <h2>New post</h2>
+    <div class="seg" id="kindSeg">
+      <button data-k="image" class="on">Photo</button><button data-k="carousel">Carousel</button><button data-k="reel">Reel</button>
+    </div>
+    <label class="drop" id="cDrop" style="margin-top:12px"><span id="cDropText">📷 Tap to choose a photo</span>
+      <input type="file" id="cFile" hidden></label>
+    <div class="stage" id="cStage"><img id="cPreview" alt="Photo preview"></div>
+    <div class="tagbox" id="cTagbox"><div class="row">
+      <input type="text" id="cTagName" placeholder="@username" autocapitalize="off" autocorrect="off" class="grow">
+      <button class="primary" id="cTagAdd">Tag</button><button id="cTagCancel">✕</button></div></div>
+    <p class="hint hidden" id="cTagHint" style="margin-top:10px">Tap the photo to tag people.</p>
+    <div class="chips" id="cChips"></div>
+    <div class="strip hidden" id="cStrip"></div>
+    <video class="prev hidden" id="cVideo" controls playsinline muted></video>
+    <div class="row hidden" id="cChange" style="margin-top:10px"><button id="cChangeBtn">Choose different files</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Caption</h2>
+    <div class="row" style="margin-bottom:8px">
+      <button class="small primary" id="aiOpen">✨ Write with AI</button>
+      <select id="insHash" class="grow" style="width:auto; padding:7px 10px; font-size:14px"><option value="">+ Hashtag set</option></select>
+      <select id="insTpl" class="grow" style="width:auto; padding:7px 10px; font-size:14px"><option value="">+ Template</option></select>
+    </div>
+    <div id="aiPanel" class="opt hidden">
+      <label style="margin-top:0">What's this post about?</label>
+      <input type="text" id="aiAbout" placeholder="e.g. new holographic stickers, restock for Dutch Comic Con">
+      <label>Tone</label>
+      <select id="aiTone">
+        <option value="">My usual voice</option><option>Playful</option><option>Hype / announcement</option>
+        <option>Cozy and personal</option><option>Informative</option><option>Short and punchy</option>
+      </select>
+      <p class="hint" style="margin-top:8px">If you've picked a photo, Claude looks at it too.</p>
+      <button class="primary" id="aiGo">Suggest captions</button>
+      <div id="aiOut"></div>
+    </div>
+    <textarea id="cCaption" maxlength="2200" placeholder="Write a caption…" style="margin-top:8px"></textarea>
+    <div class="count" id="cCount" style="text-align:right">0 / 2200</div>
+  </section>
+
+  <section class="card">
+    <h2>When</h2>
+    <label style="margin-top:0">Schedule for</label>
+    <input type="datetime-local" id="cWhen">
+    <details style="margin-top:12px"><summary>More options</summary>
+      <label>After posting, delete this older post (optional)</label>
+      <select id="cReplace"><option value="">Don't delete anything</option></select>
+      <label>If a photo is too tall or wide</label>
+      <select id="cFit"><option value="pad-white">Add white borders</option><option value="pad-black">Add black borders</option><option value="crop">Crop the middle</option></select>
+    </details>
+    <div class="row" style="margin-top:14px">
+      <button id="cDraft">Save draft</button>
+      <button id="cSchedule" class="grow">Schedule</button>
+      <button id="cNow" class="primary grow">Post now</button>
+    </div>
+    <div class="msg" id="cResult"></div>
+  </section>
+</div>
+
+<!-- ======================= PLAN ======================= -->
+<div class="tab hidden" id="tab-plan">
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Calendar</h2><button class="small" id="planReload">↻</button></div>
+    <div id="planCons"></div>
+    <div id="planAgenda"><p class="hint">Loading…</p></div>
+    <details style="margin-top:12px"><summary>Recently posted</summary><div id="planPast"></div></details>
+  </section>
+  <section class="card">
+    <h2>Drafts & scheduled</h2>
+    <div id="draftList"><p class="hint">Loading…</p></div>
+  </section>
+</div>
+
+<!-- ======================= STATS ======================= -->
+<div class="tab hidden" id="tab-stats">
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Overview</h2>
+      <button class="small" id="statsRefresh">↻ Refresh</button>
+    </div>
+    <p class="hint" id="statsWhen" style="margin-top:4px"></p>
+    <div class="tiles" id="statTiles"></div>
+    <div id="acct30" class="hint" style="margin-top:10px"></div>
+  </section>
+  <section class="card">
+    <h2>Followers</h2>
+    <div class="chart" id="folChart"></div>
+  </section>
+  <section class="card">
+    <h2>What works</h2>
+    <h3>By format</h3>
+    <table id="fmtTable"></table>
+    <h3>Interactions by day you posted</h3>
+    <p class="hint">Average likes + comments + saves + shares per post. Small samples, so treat these as hints.</p>
+    <div class="chart" id="wdChart"></div>
+    <h3>By time of day</h3>
+    <table id="slotTable"></table>
+  </section>
+  <section class="card">
+    <h2>Top posts</h2>
+    <div class="plist" id="topPosts"></div>
+  </section>
+</div>
+
+<!-- ======================= IDEAS ======================= -->
+<div class="tab hidden" id="tab-ideas">
+  <section class="card">
+    <h2>Quick tips</h2>
+    <p class="hint">Based on your own numbers and calendar. Free, no AI.</p>
+    <ul class="tips" id="tips"></ul>
+  </section>
+  <section class="card">
+    <h2>✨ Ideas from Claude</h2>
+    <p class="hint">Uses your stats, conventions and business profile (Settings).</p>
+    <input type="text" id="ideaFocus" placeholder="Optional focus, e.g. promote my booth at Heroes Dutch Comic Con">
+    <button class="primary big" id="ideaGo" style="margin-top:10px">Get ideas</button>
+    <div id="ideaOut"></div>
+  </section>
+</div>
+
+<!-- ======================= SETTINGS ======================= -->
+<div class="tab hidden" id="tab-settings">
+  <section class="card">
+    <h2>About your business</h2>
+    <p class="hint">Claude uses this to write captions and ideas that sound like you.</p>
+    <label>What do you make / sell?</label><textarea id="sAbout" style="min-height:80px" placeholder="e.g. Original fantasy art prints, stickers and enamel pins. I sell at Dutch and Belgian cons."></textarea>
+    <label>Who's your audience?</label><input type="text" id="sAudience" placeholder="e.g. anime & fantasy fans, 18-35">
+    <label>Your voice</label><input type="text" id="sVoice" placeholder="e.g. warm, a bit nerdy, light humour">
+    <label>Caption language</label><input type="text" id="sLang" placeholder="English">
+    <label class="check"><input type="checkbox" id="sFaceless" checked>
+      <span>Never suggest showing my face or me on video<br><span class="hint">Ideas stick to hands-only clips, product shots, timelapses and text-on-screen Reels.</span></span></label>
+    <button class="primary" id="sSaveProfile">Save</button> <span class="count" id="sSaved"></span>
+  </section>
+
+  <section class="card">
+    <h2>Conventions</h2>
+    <div id="conList"></div>
+    <details style="margin-top:10px"><summary>+ Add convention</summary>
+      <label>Name</label><input type="text" id="conName" placeholder="Heroes Dutch Comic Con">
+      <div class="row"><div class="grow"><label>Start</label><input type="date" id="conStart"></div>
+        <div class="grow"><label>End</label><input type="date" id="conEnd"></div></div>
+      <label>Location</label><input type="text" id="conLoc" placeholder="Jaarbeurs, Utrecht">
+      <label>Booth / table</label><input type="text" id="conBooth" placeholder="Artist Alley B12">
+      <button class="primary" id="conAdd" style="margin-top:10px">Add</button>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Hashtag sets</h2>
+    <div id="hashList"></div>
+    <details style="margin-top:10px"><summary>+ Add hashtag set</summary>
+      <label>Name</label><input type="text" id="hashName" placeholder="Convention">
+      <label>Hashtags</label><textarea id="hashText" style="min-height:70px" placeholder="#artistalley #comiccon #dutchartist"></textarea>
+      <button class="primary" id="hashAdd" style="margin-top:10px">Add</button>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Caption templates</h2>
+    <div id="tplList"></div>
+    <details style="margin-top:10px"><summary>+ Add template</summary>
+      <label>Name</label><input type="text" id="tplName" placeholder="Convention footer">
+      <label>Text</label><textarea id="tplText" style="min-height:80px" placeholder="📍 Find me at {booth}&#10;🛒 Shop link in bio"></textarea>
+      <button class="primary" id="tplAdd" style="margin-top:10px">Add</button>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Connection</h2>
+    <p class="hint" id="connInfo"></p>
+    <div class="row">
+      <button id="testBtn">Test public link</button>
+      <button id="disconnectBtn" class="danger">Disconnect</button>
+    </div>
+    <div class="msg" id="testMsg"></div>
+  </section>
+</div>
+</main>
+
+<nav class="hidden" id="nav"><div class="in">
+  <button data-t="swap"><b>🔁</b>Swap</button>
+  <button data-t="create"><b>➕</b>Create</button>
+  <button data-t="plan"><b>🗓️</b>Plan</button>
+  <button data-t="stats"><b>📊</b>Stats</button>
+  <button data-t="ideas"><b>💡</b>Ideas</button>
+  <button data-t="settings"><b>⚙️</b>Settings</button>
+</div></nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = { status: null, posts: null, settings: null };
+
+async function api(path, opts = {}) {
+  if (opts.json) { opts.body = JSON.stringify(opts.json); opts.headers = { "content-type": "application/json" }; opts.method = opts.method || "POST"; delete opts.json; }
+  const r = await fetch(path, opts);
+  let body; try { body = await r.json(); } catch { body = { detail: r.statusText }; }
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : ("Error " + r.status));
+  return body;
+}
+const show = (el, kind, html) => { el.className = "msg " + kind; el.innerHTML = html; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => v == null ? "–" : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(Math.round(v * 10) / 10));
+const pct = v => v == null ? "–" : (v * 100).toFixed(1) + "%";
+const fmtWhen = iso => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const dayKey = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+const localInput = d => { const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const busy = (btn, on, label) => { if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + (label || ""); btn.disabled = true; } else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; } };
+
+// ---------------------------------------------------------------- tagging helper
+class Tagger {
+  constructor(p) { Object.assign(this, p); this.tags = []; this.pending = null;
+    this.stage.onclick = e => this.tap(e);
+    this.add.onclick = () => this.commit();
+    this.input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); this.commit(); } };
+    this.cancel.onclick = () => { this.pending = null; this.box.style.display = "none"; this.render(); };
+  }
+  reset() { this.tags = []; this.pending = null; this.box.style.display = "none"; this.render(); }
+  tap(e) {
+    const r = this.img.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    if (this.tags.length >= 20) { alert("Instagram allows at most 20 tags."); return; }
+    this.pending = { x, y }; this.box.style.display = "block"; this.input.value = ""; this.input.focus(); this.render();
+  }
+  commit() {
+    const u = this.input.value.trim().replace(/^@/, "");
+    if (!u || !this.pending) return;
+    this.tags.push({ username: u, ...this.pending }); this.pending = null; this.box.style.display = "none"; this.render();
+  }
+  render() {
+    this.stage.querySelectorAll(".dot").forEach(d => d.remove());
+    const all = this.tags.map(t => ({ ...t, label: "@" + t.username }));
+    if (this.pending) all.push({ ...this.pending, label: "＋" });
+    for (const t of all) { const d = document.createElement("div"); d.className = "dot"; d.textContent = t.label;
+      d.style.left = t.x * 100 + "%"; d.style.top = t.y * 100 + "%"; this.stage.appendChild(d); }
+    this.chips.innerHTML = this.tags.map((t, i) => `<span class="chip">@${esc(t.username)}<button data-i="${i}" aria-label="Remove">✕</button></span>`).join("");
+    this.chips.querySelectorAll("button").forEach(b => b.onclick = () => { this.tags.splice(+b.dataset.i, 1); this.render(); });
+  }
+}
+
+// ---------------------------------------------------------------- tabs
+const loaders = {};
+let current = null;
+function go(tab) {
+  current = tab;
+  document.querySelectorAll(".tab").forEach(t => t.classList.add("hidden"));
+  $("tab-" + tab).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  try { localStorage.setItem("tab", tab); } catch {}
+  window.scrollTo(0, 0);
+  loaders[tab]?.();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
+
+async function getPosts(force) {
+  if (!S.posts || force) { const r = await api("/api/posts"); S.posts = r.posts; S.status.current_schedule_id = r.current_schedule_id; }
+  return S.posts;
+}
+async function getSettings(force) { if (!S.settings || force) S.settings = await api("/api/settings"); return S.settings; }
+const thumbOf = p => p.media_type === "VIDEO" ? p.thumbnail_url : p.media_url;
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  S.status = await api("/api/status");
+  if (!S.status.connected) { $("who").textContent = "Not connected"; $("setup").classList.remove("hidden"); return; }
+  $("who").textContent = "@" + (S.status.username || "?");
+  $("nav").classList.remove("hidden");
+  let t = "swap"; try { t = localStorage.getItem("tab") || "swap"; } catch {}
+  go($("tab-" + t) ? t : "swap");
+}
+
+$("connectBtn").onclick = async () => {
+  const fd = new FormData();
+  fd.append("app_id", $("appId").value); fd.append("app_secret", $("appSecret").value); fd.append("user_token", $("userToken").value);
+  if (!$("pagePick").classList.contains("hidden")) fd.append("page_id", $("pageId").value);
+  busy($("connectBtn"), true, "Connecting"); show($("setupMsg"), "info", "Connecting…");
+  try {
+    const r = await api("/api/setup", { method: "POST", body: fd });
+    if (r.choose_page) {
+      $("pageId").innerHTML = r.choose_page.map(p => `<option value="${esc(p.id)}">@${esc(p.username)} (${esc(p.name)})</option>`).join("");
+      $("pagePick").classList.remove("hidden");
+      show($("setupMsg"), "info", "You have several linked accounts. Pick one and press Connect again.");
+    } else { show($("setupMsg"), "ok", "Connected as @" + esc(r.username) + "!"); setTimeout(() => location.reload(), 900); }
+  } catch (e) { show($("setupMsg"), "bad", esc(e.message)); }
+  busy($("connectBtn"), false);
+};
+
+// ================================================================ SWAP
+const sw = { oldId: null, oldCaption: "", file: null };
+const swTag = new Tagger({ stage: $("swapStage"), img: $("swapPreview"), chips: $("swapChips"), box: $("swapTagbox"),
+  input: $("swapTagName"), add: $("swapTagAdd"), cancel: $("swapTagCancel") });
+loaders.swap = async (force) => {
+  $("swapPosts").innerHTML = '<p class="hint">Loading your posts…</p>';
+  try {
+    await getPosts(force); renderSwapPosts();
+    if (!sw.oldId) { const cur = S.posts.find(p => p.id === S.status.current_schedule_id); if (cur) swSelect(cur.id); }
+  } catch (e) { $("swapPosts").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+};
+function renderSwapPosts() {
+  $("swapPosts").innerHTML = S.posts.map(p => {
+    const b = p.id === S.status.current_schedule_id ? "current schedule" : (p.media_type === "VIDEO" ? "video" : p.media_type === "CAROUSEL_ALBUM" ? "carousel" : "");
+    return `<button class="post ${p.id === sw.oldId ? "sel" : ""}" data-id="${esc(p.id)}">${thumbOf(p) ? `<img src="${esc(thumbOf(p))}" alt="" loading="lazy">` : ""}${b ? `<span class="badge">${b}</span>` : ""}</button>`;
+  }).join("") || '<p class="hint">No posts yet.</p>';
+  $("swapPosts").querySelectorAll(".post").forEach(b => b.onclick = () => swSelect(b.dataset.id));
+  $("swapNone").classList.toggle("sel-outline", sw.oldId === null);
+}
+function swSelect(id) {
+  sw.oldId = sw.oldId === id ? null : id;
+  const p = S.posts.find(x => x.id === sw.oldId);
+  sw.oldCaption = p ? (p.caption || "") : "";
+  $("swapUseOld").disabled = !sw.oldCaption;
+  if (p && !$("swapCaption").value.trim()) { $("swapCaption").value = sw.oldCaption; swCount(); }
+  renderSwapPosts(); swGo();
+}
+$("swapNone").onclick = () => { sw.oldId = null; sw.oldCaption = ""; $("swapUseOld").disabled = true; renderSwapPosts(); swGo(); };
+$("swapReload").onclick = () => loaders.swap(true);
+$("swapFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  sw.file = f; $("swapPreview").src = URL.createObjectURL(f);
+  $("swapStage").style.display = "block"; $("swapDrop").style.display = "none";
+  $("swapTagHint").classList.remove("hidden"); $("swapChange").classList.remove("hidden");
+  swTag.reset(); swGo();
+};
+$("swapChangeBtn").onclick = () => $("swapFile").click();
+const swCount = () => $("swapCount").textContent = $("swapCaption").value.length + " / 2200";
+$("swapCaption").oninput = swCount;
+$("swapUseOld").onclick = () => { $("swapCaption").value = sw.oldCaption; swCount(); };
+function swGo() { $("swapGo").disabled = !sw.file; $("swapGo").textContent = sw.oldId ? "Replace post" : "Post"; }
+$("swapGo").onclick = async () => {
+  const del = sw.oldId && $("swapDelete").checked;
+  const summary = (sw.oldId ? (del ? "Post the new image, then DELETE the old post." : "Post the new image (old post stays).") : "Post the new image.")
+    + (swTag.tags.length ? `\nTagging: ${swTag.tags.map(t => "@" + t.username).join(", ")}` : "");
+  if (!confirm(summary + "\n\nGo ahead?")) return;
+  const fd = new FormData();
+  fd.append("image", sw.file); fd.append("caption", $("swapCaption").value); fd.append("tags", JSON.stringify(swTag.tags));
+  fd.append("old_id", sw.oldId || ""); fd.append("delete_old", del ? "true" : "false"); fd.append("fit", $("swapFit").value);
+  busy($("swapGo"), true, "Posting… (~30s)");
+  show($("swapResult"), "info", "Uploading and waiting for Instagram to process the image…");
+  try {
+    const r = await api("/api/replace", { method: "POST", body: fd });
+    show($("swapResult"), "ok", resultHtml(r));
+    sw.file = null; sw.oldId = null; $("swapFile").value = ""; $("swapCaption").value = ""; swCount();
+    $("swapStage").style.display = "none"; $("swapDrop").style.display = "block";
+    $("swapTagHint").classList.add("hidden"); $("swapChange").classList.add("hidden"); swTag.reset();
+    loaders.swap(true);
+  } catch (e) { show($("swapResult"), "bad", "❌ " + esc(e.message)); }
+  busy($("swapGo"), false); swGo();
+};
+function resultHtml(r) {
+  let h = "✅ Live on Instagram" + (r.permalink ? `: <a href="${esc(r.permalink)}" target="_blank" rel="noopener">open post</a>` : "") + ".";
+  if (r.deleted) h += "<br>🗑️ Old post deleted.";
+  if (r.delete_error) h += `<br>⚠️ Couldn't delete the old post: ${esc(r.delete_error)}. You can delete it in the app.`;
+  if (r.config_issue) h += `<br>⚠️ Instagram noted: ${esc(r.config_issue)} (e.g. some tags didn't stick).`;
+  if (r.note) h += `<br><span class="hint">${esc(r.note)}</span>`;
+  return h;
+}
+
+// ================================================================ CREATE
+const cr = { kind: "image", files: [] };
+const cTag = new Tagger({ stage: $("cStage"), img: $("cPreview"), chips: $("cChips"), box: $("cTagbox"),
+  input: $("cTagName"), add: $("cTagAdd"), cancel: $("cTagCancel") });
+const kindText = { image: "📷 Tap to choose a photo", carousel: "🖼️ Tap to choose 2–10 photos/videos", reel: "🎬 Tap to choose a video (MP4/MOV)" };
+function setKind(k) {
+  cr.kind = k;
+  document.querySelectorAll("#kindSeg button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  $("cDropText").textContent = kindText[k];
+  $("cFile").multiple = k === "carousel";
+  $("cFile").accept = k === "image" ? "image/*" : k === "reel" ? "video/mp4,video/quicktime" : "image/*,video/mp4,video/quicktime";
+  clearFiles();
+}
+document.querySelectorAll("#kindSeg button").forEach(b => b.onclick = () => setKind(b.dataset.k));
+function clearFiles() {
+  cr.files = []; $("cFile").value = ""; cTag.reset();
+  ["cStage"].forEach(i => $(i).style.display = "none");
+  ["cStrip", "cVideo", "cChange", "cTagHint"].forEach(i => $(i).classList.add("hidden"));
+  $("cDrop").style.display = "block";
+}
+$("cFile").onchange = e => {
+  const fs = [...e.target.files]; if (!fs.length) return;
+  if (cr.kind === "carousel" && (fs.length < 2 || fs.length > 10)) { alert("Pick between 2 and 10 files for a carousel."); return; }
+  cr.files = fs; cTag.reset(); $("cDrop").style.display = "none"; $("cChange").classList.remove("hidden");
+  if (cr.kind === "image") { $("cPreview").src = URL.createObjectURL(fs[0]); $("cStage").style.display = "block"; $("cTagHint").classList.remove("hidden"); }
+  else if (cr.kind === "reel") { $("cVideo").src = URL.createObjectURL(fs[0]); $("cVideo").classList.remove("hidden"); }
+  else {
+    $("cStrip").innerHTML = fs.map((f, i) => f.type.startsWith("video") ? `<div class="th">🎬<span>${i + 1}</span></div>`
+      : `<div class="th"><img src="${URL.createObjectURL(f)}" alt=""><span>${i + 1}</span></div>`).join("");
+    $("cStrip").classList.remove("hidden");
+  }
+};
+$("cChangeBtn").onclick = () => $("cFile").click();
+const cCount = () => $("cCount").textContent = $("cCaption").value.length + " / 2200";
+$("cCaption").oninput = cCount;
+function insertText(t) { const c = $("cCaption"); c.value = c.value.trimEnd() + (c.value.trim() ? "\n\n" : "") + t; cCount(); }
+
+loaders.create = async () => {
+  const s = await getSettings();
+  $("insHash").innerHTML = '<option value="">+ Hashtag set</option>' + s.hashtag_sets.map((h, i) => `<option value="${i}">${esc(h.name)}</option>`).join("");
+  $("insTpl").innerHTML = '<option value="">+ Template</option>' + s.templates.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("");
+  if (!$("cWhen").value) { const d = new Date(Date.now() + 864e5); d.setHours(19, 0, 0, 0); $("cWhen").value = localInput(d); }
+  try {
+    await getPosts();
+    const keep = $("cReplace").value;
+    $("cReplace").innerHTML = '<option value="">Don\'t delete anything</option>' + S.posts.map(p =>
+      `<option value="${esc(p.id)}">${p.id === S.status.current_schedule_id ? "⭐ " : ""}${esc(new Date(p.timestamp).toLocaleDateString())}: ${esc((p.caption || "(no caption)").slice(0, 50))}</option>`).join("");
+    $("cReplace").value = keep;
+  } catch {}
+};
+$("insHash").onchange = e => { if (e.target.value !== "") insertText(S.settings.hashtag_sets[+e.target.value].text); e.target.value = ""; };
+$("insTpl").onchange = e => { if (e.target.value !== "") insertText(S.settings.templates[+e.target.value].text); e.target.value = ""; };
+
+$("aiOpen").onclick = () => {
+  if (!S.status.ai_enabled) { alert("Add ANTHROPIC_API_KEY to the container settings to use AI (see README)."); return; }
+  $("aiPanel").classList.toggle("hidden");
+};
+$("aiGo").onclick = async () => {
+  const fd = new FormData();
+  fd.append("about", $("aiAbout").value); fd.append("tone", $("aiTone").value);
+  fd.append("kind", { image: "photo", carousel: "carousel", reel: "Reel" }[cr.kind]);
+  const img = cr.files.find(f => f.type.startsWith("image")); if (img) fd.append("image", img);
+  busy($("aiGo"), true, "Thinking…"); $("aiOut").innerHTML = "";
+  try {
+    const r = await api("/api/ai/caption", { method: "POST", body: fd });
+    let h = (r.captions || []).map((c, i) => `<div class="opt"><div class="lbl">${esc(c.label || "Option " + (i + 1))}</div><p>${esc(c.text)}</p><button class="small primary" data-c="${i}">Use this</button></div>`).join("");
+    if (r.hashtags?.length) h += `<div class="opt"><div class="lbl">Hashtags</div><p>${esc(r.hashtags.join(" "))}</p><button class="small" id="aiTags">Add hashtags</button></div>`;
+    if (r.alt_text) h += `<p class="hint" style="margin-top:8px">Image description: ${esc(r.alt_text)}</p>`;
+    $("aiOut").innerHTML = h;
+    $("aiOut").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { $("cCaption").value = r.captions[+b.dataset.c].text; cCount(); });
+    if ($("aiTags")) $("aiTags").onclick = () => insertText(r.hashtags.join(" "));
+  } catch (e) { $("aiOut").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+  busy($("aiGo"), false);
+};
+
+async function submitCreate(action, btn) {
+  if (!cr.files.length) { alert("Choose a file first."); return; }
+  if (action === "schedule") {
+    if (!$("cWhen").value) { alert("Pick a date and time."); return; }
+    if (new Date($("cWhen").value) < new Date()) { alert("That time is in the past."); return; }
+  }
+  if (action === "now" && !confirm("Post this to Instagram right now?" + ($("cReplace").value ? "\nThe selected old post will be deleted afterwards." : ""))) return;
+  const fd = new FormData();
+  cr.files.forEach(f => fd.append("files", f));
+  fd.append("kind", cr.kind); fd.append("caption", $("cCaption").value); fd.append("tags", JSON.stringify(cTag.tags));
+  fd.append("fit", $("cFit").value); fd.append("replace_id", $("cReplace").value); fd.append("action", action);
+  if (action === "schedule") fd.append("scheduled_at", new Date($("cWhen").value).toISOString());
+  busy(btn, true, action === "now" ? "Posting…" : "Saving…");
+  show($("cResult"), "info", action === "now" ? "Uploading and waiting for Instagram… Reels can take a few minutes." : "Saving…");
+  try {
+    const r = await api("/api/drafts", { method: "POST", body: fd });
+    if (action === "now") { if (r.ok) show($("cResult"), "ok", resultHtml(r)); else throw new Error(r.error); }
+    else show($("cResult"), "ok", action === "schedule" ? `🗓️ Scheduled for ${esc(fmtWhen($("cWhen").value))}. See the Plan tab.` : "💾 Saved as a draft. Find it on the Plan tab.");
+    clearFiles(); $("cCaption").value = ""; cCount(); $("cReplace").value = ""; S.posts = null;
+  } catch (e) { show($("cResult"), "bad", "❌ " + esc(e.message)); }
+  busy(btn, false);
+}
+$("cDraft").onclick = () => submitCreate("draft", $("cDraft"));
+$("cSchedule").onclick = () => submitCreate("schedule", $("cSchedule"));
+$("cNow").onclick = () => submitCreate("now", $("cNow"));
+
+// ================================================================ PLAN
+loaders.plan = async () => {
+  try {
+    const [cal, dr] = await Promise.all([api("/api/calendar"), api("/api/drafts")]);
+    const now = new Date(), todayStr = now.toISOString().slice(0, 10);
+    $("planCons").innerHTML = cal.conventions.filter(c => (c.end || c.start) >= todayStr).map(c => {
+      const d = Math.ceil((new Date(c.start) - now) / 864e5);
+      return `<div class="con">🎪 <b>${esc(c.name)}</b>, ${esc(c.start)}${c.end && c.end !== c.start ? " – " + esc(c.end) : ""}${c.booth ? " · " + esc(c.booth) : ""}<br><span class="hint">${d > 0 ? `in ${d} day${d === 1 ? "" : "s"}` : "happening now"}</span></div>`;
+    }).join("");
+    const up = cal.items.filter(i => i.type !== "posted" && new Date(i.when) >= new Date(now - 864e5));
+    $("planAgenda").innerHTML = up.length ? agenda(up) : '<p class="hint" style="margin-top:10px">Nothing scheduled. Use Create, or get ideas on the Ideas tab.</p>';
+    const past = cal.items.filter(i => i.type === "posted").reverse();
+    $("planPast").innerHTML = past.length ? agenda(past) : '<p class="hint">No posts in the last 3 weeks.</p>';
+    renderDrafts(dr.drafts);
+  } catch (e) { $("planAgenda").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+};
+$("planReload").onclick = () => loaders.plan();
+function agenda(items) {
+  let h = "", last = "";
+  for (const i of items) {
+    const k = dayKey(i.when); if (k !== last) { h += `<div class="day">${esc(k)}</div>`; last = k; }
+    const t = new Date(i.when).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    const img = i.thumb && !/\.(mp4|mov)$/i.test(i.thumb) ? `<img src="${esc(i.thumb)}" alt="" loading="lazy">` : `<div class="ph">${i.kind === "reel" || i.kind === "Reel" ? "🎬" : "🖼️"}</div>`;
+    h += `<div class="ev">${img}<div class="grow"><div class="cap" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title || "(no caption)")}</div>
+      <div class="hint" style="margin:0">${t} · ${esc(i.kind)} ${i.permalink ? `· <a href="${esc(i.permalink)}" target="_blank" rel="noopener">view</a>` : ""}</div></div><span class="pill ${i.type}">${i.type}</span></div>`;
+  }
+  return h;
+}
+function renderDrafts(list) {
+  const open = list.filter(d => d.status !== "published");
+  const done = list.filter(d => d.status === "published").slice(-5).reverse();
+  if (!open.length && !done.length) { $("draftList").innerHTML = '<p class="hint">No drafts yet.</p>'; return; }
+  $("draftList").innerHTML = open.map(d => {
+    const f = d.files[0], isImg = !/\.(mp4|mov)$/i.test(f);
+    return `<div class="item" data-id="${d.id}">
+      ${isImg ? `<img src="/api/drafts/${d.id}/file/${esc(f)}" alt="" style="width:54px;height:54px;border-radius:8px;object-fit:cover">` : '<div class="ev"><div class="ph">🎬</div></div>'}
+      <div class="grow"><div>${esc((d.caption || "(no caption)").split("\n")[0].slice(0, 60))}</div>
+        <div>${esc(d.kind)}${d.files.length > 1 ? ` · ${d.files.length} items` : ""} · ${d.scheduled_at && d.status === "scheduled" ? "🗓️ " + esc(fmtWhen(d.scheduled_at)) : "not scheduled"}${d.replace_id ? " · replaces a post" : ""}</div>
+        ${d.result && d.status === "failed" ? `<div style="color:#ffb3bf">${esc(d.result)}</div>` : ""}
+        <div class="edit hidden" style="margin-top:8px">
+          <textarea class="eCap" maxlength="2200" style="min-height:110px">${esc(d.caption || "")}</textarea>
+          <label>Time</label><input type="datetime-local" class="eWhen" value="${d.scheduled_at ? localInput(new Date(d.scheduled_at)) : ""}">
+          <div class="row" style="margin-top:8px">
+            <button class="small primary eSched">${d.status === "scheduled" ? "Save" : "Schedule"}</button>
+            ${d.status === "scheduled" ? '<button class="small eUnsched">Unschedule</button>' : '<button class="small eSave">Save draft</button>'}
+            <button class="small eNow">Post now</button><button class="small danger eDel">Delete</button>
+          </div></div></div>
+      <span class="pill ${d.status}">${d.status}</span></div>`;
+  }).join("") + (done.length ? `<details style="margin-top:10px"><summary>Recently published from here</summary>${done.map(d =>
+    `<div class="item"><div class="grow"><div>${esc((d.caption || "").split("\n")[0].slice(0, 60) || "(no caption)")}</div><div>${esc(d.result || "")} ${d.permalink ? `<a href="${esc(d.permalink)}" target="_blank" rel="noopener">view</a>` : ""}</div></div></div>`).join("")}</details>` : "");
+  $("draftList").querySelectorAll(".item[data-id]").forEach(el => {
+    const id = el.dataset.id, q = s => el.querySelector(s);
+    el.querySelector(".grow > div").onclick = () => q(".edit").classList.toggle("hidden");
+    el.querySelector(".grow > div").style.cursor = "pointer";
+    const save = async (status, btn) => {
+      const body = { caption: q(".eCap").value, status };
+      if (q(".eWhen").value) body.scheduled_at = new Date(q(".eWhen").value).toISOString();
+      if (status === "scheduled" && (!q(".eWhen").value || new Date(q(".eWhen").value) < new Date())) { alert("Pick a time in the future."); return; }
+      busy(btn, true); try { await api(`/api/drafts/${id}`, { json: body }); loaders.plan(); } catch (e) { alert(e.message); busy(btn, false); }
+    };
+    q(".eSched").onclick = e => save("scheduled", e.target);
+    if (q(".eUnsched")) q(".eUnsched").onclick = e => save("draft", e.target);
+    if (q(".eSave")) q(".eSave").onclick = e => save("draft", e.target);
+    q(".eNow").onclick = async e => {
+      if (!confirm("Post this to Instagram right now?")) return;
+      await api(`/api/drafts/${id}`, { json: { caption: q(".eCap").value } }).catch(() => {});
+      busy(e.target, true, "Posting…");
+      try { const r = await api(`/api/drafts/${id}/publish`, { method: "POST" }); if (!r.ok) alert("Not posted: " + r.error); S.posts = null; loaders.plan(); }
+      catch (err) { alert(err.message); busy(e.target, false); }
+    };
+    q(".eDel").onclick = async () => { if (!confirm("Delete this draft? (Nothing on Instagram is touched.)")) return; await api(`/api/drafts/${id}`, { method: "DELETE" }); loaders.plan(); };
+  });
+}
+
+// ================================================================ STATS
+loaders.stats = async () => { renderStats(await api("/api/stats")); };
+$("statsRefresh").onclick = async () => {
+  busy($("statsRefresh"), true, "Fetching");
+  try { renderStats(await api("/api/stats/refresh", { method: "POST" })); } catch (e) { alert(e.message); }
+  busy($("statsRefresh"), false);
+};
+function renderStats(s) {
+  $("statsWhen").textContent = s.last_collect ? "Updated " + fmtWhen(s.last_collect) + " · refreshes automatically every 6 hours" : "No data yet. Press Refresh.";
+  $("statTiles").innerHTML = [
+    ["Followers", num(s.followers_now)], ["Posts (30 days)", num(s.posts_30d)],
+    ["Avg reach / post (30d)", num(s.avg_reach_30d)], ["Interaction rate (30d)", pct(s.avg_rate_30d)],
+  ].map(([k, v]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  const a = s.account_30d || {}, bits = [];
+  if (a.views) bits.push(`${num(a.views)} views`); if (a.reach) bits.push(`${num(a.reach)} accounts reached (sum of days)`);
+  if (a.profile_views) bits.push(`${num(a.profile_views)} profile visits`); if (a.profile_links_taps || a.website_clicks) bits.push(`${num((a.profile_links_taps || 0) + (a.website_clicks || 0))} link taps`);
+  $("acct30").textContent = bits.length ? "Last 30 days: " + bits.join(" · ") : "";
+  lineChart($("folChart"), s.followers.map(f => ({ label: new Date(f.date).toLocaleDateString(undefined, { day: "numeric", month: "short" }), v: f.value })));
+  $("fmtTable").innerHTML = '<tr><th>Format</th><th class="n">Posts</th><th class="n">Avg reach</th><th class="n">Avg interactions</th></tr>' +
+    (s.by_format.map(f => `<tr><td>${esc(f.format)}</td><td class="n">${f.count}</td><td class="n">${num(f.avg_reach)}</td><td class="n">${num(f.avg_engagement)}</td></tr>`).join("") || '<tr><td colspan="4" class="hint">No data yet</td></tr>');
+  barChart($("wdChart"), s.by_weekday.map(w => ({ label: w.day, v: w.avg_engagement, n: w.count })));
+  $("slotTable").innerHTML = '<tr><th>Posted in the…</th><th class="n">Posts</th><th class="n">Avg interactions</th></tr>' +
+    s.by_slot.map(x => `<tr><td>${esc(x.slot)}</td><td class="n">${x.count}</td><td class="n">${num(x.avg_engagement)}</td></tr>`).join("");
+  $("topPosts").innerHTML = s.top_posts.map(p => `<a class="pitem" href="${esc(p.permalink)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">
+    <img src="${esc(p.thumb || "")}" alt="" loading="lazy"><div class="grow"><div class="cap">${esc((p.caption || "(no caption)").split("\n")[0])}</div>
+    <div class="meta">${esc(p.format)} · ${esc(p.local_time)}<br>${num(p.reach)} reached · ${num(p.views)} views · ${num(p.engagement)} interactions</div></div></a>`).join("") || '<p class="hint">No posts yet.</p>';
+}
+const W = 360, H = 190, PAD = { l: 34, r: 10, t: 16, b: 24 };
+function tipFor(box) { let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; box.appendChild(t); } return t; }
+function edge(tip, left, width) { tip.style.left = left + "px"; tip.style.transform = left > width * .7 ? "translate(-100%,-110%)" : left < width * .3 ? "translate(0,-110%)" : ""; }
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 1.1) * p; }
+function lineChart(box, pts) {
+  if (pts.length < 2) { box.innerHTML = `<p class="hint">${pts.length ? `${num(pts[0].v)} followers today. ` : ""}The tool saves your follower count every day, so this chart fills in over time.</p>`; return; }
+  const vals = pts.map(p => p.v), lo = Math.min(...vals), hi = Math.max(...vals);
+  const min = Math.max(0, Math.floor(lo - (hi - lo) * .15 - 1)), max = Math.ceil(hi + (hi - lo) * .15 + 1);
+  const x = i => PAD.l + i * (W - PAD.l - PAD.r) / (pts.length - 1), y = v => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b);
+  const ticks = [min, Math.round((min + max) / 2), max];
+  const every = Math.ceil(pts.length / 6);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Followers over time">
+    ${ticks.map(t => `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}" stroke="#342e40" stroke-width="1"/><text x="${PAD.l - 6}" y="${y(t) + 4}" fill="#a49cb2" font-size="11" text-anchor="end">${t}</text>`).join("")}
+    ${pts.map((p, i) => i % every === 0 || i === pts.length - 1 ? `<text x="${x(i)}" y="${H - 8}" fill="#a49cb2" font-size="11" text-anchor="middle">${esc(p.label)}</text>` : "").join("")}
+    <polyline fill="none" stroke="#ff7a59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => x(i) + "," + y(p.v)).join(" ")}"/>
+    <circle cx="${x(pts.length - 1)}" cy="${y(vals.at(-1))}" r="4" fill="#ff7a59" stroke="#211d29" stroke-width="2"/>
+    <text x="${x(pts.length - 1) - 8}" y="${y(vals.at(-1)) - 10}" fill="#f2eef7" font-size="12" text-anchor="end">${vals.at(-1)}</text>
+    <line class="xh" x1="0" x2="0" y1="${PAD.t}" y2="${H - PAD.b}" stroke="#a49cb2" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle class="hd" r="5" fill="#ff7a59" stroke="#211d29" stroke-width="2" visibility="hidden"/>
+    <rect x="${PAD.l}" y="0" width="${W - PAD.l - PAD.r}" height="${H}" fill="transparent" class="hit"/></svg>`;
+  const svg = box.querySelector("svg"), tip = tipFor(box), xh = svg.querySelector(".xh"), hd = svg.querySelector(".hd");
+  const move = e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((sx - PAD.l) / (W - PAD.l - PAD.r) * (pts.length - 1))));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+    hd.setAttribute("cx", x(i)); hd.setAttribute("cy", y(pts[i].v)); hd.setAttribute("visibility", "visible");
+    tip.style.display = "block"; edge(tip, x(i) / W * r.width, r.width); tip.style.top = y(pts[i].v) / H * r.height + "px";
+    tip.innerHTML = `${esc(pts[i].label)}: <b>${pts[i].v}</b> followers`;
+  };
+  const hide = () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden"); };
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", hide);
+}
+function barChart(box, bars) {
+  if (!bars.some(b => b.v)) { box.innerHTML = '<p class="hint">Not enough posts with stats yet.</p>'; return; }
+  const max = niceMax(Math.max(...bars.map(b => b.v || 0)));
+  const bw = (W - PAD.l - PAD.r) / bars.length, y = v => PAD.t + (1 - v / max) * (H - PAD.t - PAD.b), base = H - PAD.b;
+  const best = bars.reduce((a, b) => (b.v || 0) > (a.v || 0) ? b : a);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average interactions by weekday posted">
+    ${[0, max / 2, max].map(t => `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}" stroke="#342e40"/><text x="${PAD.l - 6}" y="${y(t) + 4}" fill="#a49cb2" font-size="11" text-anchor="end">${num(t)}</text>`).join("")}
+    ${bars.map((b, i) => { const bx = PAD.l + i * bw + bw * .2, w = bw * .6, v = b.v || 0, top = y(v), h = base - top;
+      const r = Math.min(4, h / 2, w / 2);
+      const path = v ? `M${bx},${base} V${top + r} Q${bx},${top} ${bx + r},${top} H${bx + w - r} Q${bx + w},${top} ${bx + w},${top + r} V${base} Z` : "";
+      return `<g class="bar" data-i="${i}">${path ? `<path d="${path}" fill="#ff7a59" opacity="${b === best ? 1 : .55}"/>` : ""}
+        <text x="${bx + w / 2}" y="${base + 18}" fill="#a49cb2" font-size="11" text-anchor="middle">${b.label}</text>
+        ${b === best && v ? `<text x="${bx + w / 2}" y="${top - 6}" fill="#f2eef7" font-size="11" text-anchor="middle">${num(v)}</text>` : ""}
+        <rect x="${PAD.l + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/></g>`; }).join("")}
+  </svg>`;
+  const svg = box.querySelector("svg"), tip = tipFor(box);
+  svg.querySelectorAll(".bar").forEach(g => {
+    const on = () => { const b = bars[+g.dataset.i], r = svg.getBoundingClientRect();
+      tip.style.display = "block"; edge(tip, (PAD.l + (+g.dataset.i + .5) * bw) / W * r.width, r.width); tip.style.top = y(b.v || 0) / H * r.height + "px";
+      tip.innerHTML = `${b.label}: <b>${num(b.v)}</b> avg · ${b.n} post${b.n === 1 ? "" : "s"}`; };
+    g.addEventListener("pointerenter", on); g.addEventListener("pointerdown", on);
+    g.addEventListener("pointerleave", () => tip.style.display = "none");
+  });
+}
+
+// ================================================================ IDEAS
+loaders.ideas = async () => {
+  try { const r = await api("/api/tips"); $("tips").innerHTML = r.tips.map(t => `<li><span>${t.icon}</span><span>${esc(t.text)}</span></li>`).join("") || '<li class="hint">No tips right now. Nice work!</li>'; }
+  catch (e) { $("tips").innerHTML = `<li class="hint">${esc(e.message)}</li>`; }
+};
+$("ideaGo").onclick = async () => {
+  if (!S.status.ai_enabled) { alert("Add ANTHROPIC_API_KEY to the container settings to use AI (see README)."); return; }
+  const fd = new FormData(); fd.append("focus", $("ideaFocus").value);
+  busy($("ideaGo"), true, "Claude is thinking… (~20s)"); $("ideaOut").innerHTML = "";
+  try {
+    const r = await api("/api/ai/ideas", { method: "POST", body: fd });
+    let h = r.advice?.length ? `<h3>Advice</h3><ul class="tips">${r.advice.map(a => `<li><span>👉</span><span>${esc(a)}</span></li>`).join("")}</ul>` : "";
+    h += (r.ideas || []).map((i, n) => `<div class="idea"><div class="row" style="justify-content:space-between"><h4>${esc(i.title)}</h4><span class="pill">${esc(i.format)}${i.when ? " · " + esc(i.when) : ""}</span></div>
+      ${i.how ? `<div style="font-size:14px">${esc(i.how)}</div>` : ""}<div class="why">${esc(i.why || "")}</div>
+      ${i.caption ? `<div class="opt"><p>${esc(i.caption)}</p></div>` : ""}<button class="small primary" data-n="${n}" style="margin-top:8px">Use this idea</button></div>`).join("");
+    $("ideaOut").innerHTML = h;
+    $("ideaOut").querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
+      const i = r.ideas[+b.dataset.n];
+      const k = /reel|video/i.test(i.format) ? "reel" : /carousel/i.test(i.format) ? "carousel" : "image";
+      go("create"); setKind(k); $("cCaption").value = i.caption || ""; cCount();
+      $("aiAbout").value = i.title || "";
+    });
+  } catch (e) { $("ideaOut").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+  busy($("ideaGo"), false);
+};
+
+// ================================================================ SETTINGS
+loaders.settings = async () => {
+  const s = await getSettings(true);
+  $("sAbout").value = s.profile.about || ""; $("sAudience").value = s.profile.audience || "";
+  $("sVoice").value = s.profile.voice || ""; $("sLang").value = s.profile.language || ""; $("sFaceless").checked = s.profile.faceless !== false;
+  renderList("conList", s.conventions, c => [c.name, `${c.start}${c.end && c.end !== c.start ? " – " + c.end : ""}${c.location ? " · " + c.location : ""}${c.booth ? " · " + c.booth : ""}`], "conventions");
+  renderList("hashList", s.hashtag_sets, h => [h.name, h.text], "hashtag_sets");
+  renderList("tplList", s.templates, t => [t.name, t.text], "templates");
+  $("connInfo").innerHTML = `Connected as <b>@${esc(S.status.username)}</b> via the Facebook Page “${esc(S.status.page_name)}”.<br>
+    Public link: ${esc(S.status.public_base_url || "not set")}<br>AI: ${S.status.ai_enabled ? "on (" + esc(S.status.ai_model) + ")" : "off: add ANTHROPIC_API_KEY to the container"}`;
+};
+function renderList(el, items, fn, key) {
+  $(el).innerHTML = items.map((it, i) => { const [a, b] = fn(it); return `<div class="item"><div class="grow"><div>${esc(a)}</div><div>${esc(b)}</div></div><button class="small danger" data-i="${i}" aria-label="Remove">✕</button></div>`; }).join("") || '<p class="hint">None yet.</p>';
+  $(el).querySelectorAll("button").forEach(b => b.onclick = async () => { S.settings[key].splice(+b.dataset.i, 1); await saveSettings({ [key]: S.settings[key] }); loaders.settings(); });
+}
+async function saveSettings(part) { S.settings = await api("/api/settings", { json: part }); }
+$("sSaveProfile").onclick = async () => {
+  await saveSettings({ profile: { about: $("sAbout").value, audience: $("sAudience").value, voice: $("sVoice").value, language: $("sLang").value, faceless: $("sFaceless").checked } });
+  $("sSaved").textContent = "Saved ✓"; setTimeout(() => $("sSaved").textContent = "", 2000);
+};
+function addItem(key, obj, clear) { return async () => {
+  if (Object.values(obj()).some(v => v === null)) return;
+  S.settings[key].push(obj()); await saveSettings({ [key]: S.settings[key] }); clear.forEach(i => $(i).value = ""); loaders.settings();
+}; }
+$("conAdd").onclick = addItem("conventions", () => ($("conName").value && $("conStart").value) ? { name: $("conName").value, start: $("conStart").value, end: $("conEnd").value || $("conStart").value, location: $("conLoc").value, booth: $("conBooth").value } : (alert("Add at least a name and a start date."), { x: null }), ["conName", "conStart", "conEnd", "conLoc", "conBooth"]);
+$("hashAdd").onclick = addItem("hashtag_sets", () => ($("hashName").value && $("hashText").value) ? { name: $("hashName").value, text: $("hashText").value } : (alert("Add a name and hashtags."), { x: null }), ["hashName", "hashText"]);
+$("tplAdd").onclick = addItem("templates", () => ($("tplName").value && $("tplText").value) ? { name: $("tplName").value, text: $("tplText").value } : (alert("Add a name and text."), { x: null }), ["tplName", "tplText"]);
+$("testBtn").onclick = async () => {
+  show($("testMsg"), "info", "Testing…");
+  try { const r = await api("/api/selftest"); show($("testMsg"), r.ok ? "ok" : "bad", esc(r.message)); } catch (e) { show($("testMsg"), "bad", esc(e.message)); }
+};
+$("disconnectBtn").onclick = async () => {
+  if (!confirm("Remove the saved Instagram connection? Your settings, drafts and stats stay.")) return;
+  await api("/api/disconnect", { method: "POST" }); location.reload();
+};
+
+boot().catch(e => { $("who").textContent = e.message; });
+</script>
+</body>
+</html>
